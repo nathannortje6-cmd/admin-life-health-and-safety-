@@ -7,7 +7,7 @@ An independent, multi-company HR and occupational health and safety platform. Th
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and set this project's own Supabase URL and publishable key.
-4. Apply all migrations in `supabase/migrations/` in filename order (001 through 005) to this project's dedicated Supabase project.
+4. Apply all migrations in `supabase/migrations/` in filename order (001 through 005) to this project's dedicated Supabase project. Then run `supabase/VERIFY-SETUP.sql` in the SQL editor and confirm it returns PASS.
 5. Run `npm run dev`.
 
 ## Platform owner setup
@@ -27,4 +27,4 @@ Use a dedicated Supabase project. Never reuse another product's project URL, API
 - Leave requests and an idempotent annual-leave accrual ledger.
 - Platform-owner company controls, subscription-plan fields, membership-role controls and audit history.
 
-This is the first working foundation, not a production launch sign-off. Private PDF/PNG evidence storage and structured 1–25 risk scoring are included in migrations 005 and the workspace UI. Invitation workflows, complete corrective-action workflow screens, statutory document templates, employee self-service, notification delivery, subscription billing, malware scanning and end-to-end security testing still require implementation or verification. Do not use the platform for live employee records until all migrations have been applied and security testing has passed.
+This is the first working foundation, not a production launch sign-off. Private PDF/PNG evidence storage, structured 1–25 risk scoring and corrective-action ownership/status tracking are included in migration 005 and the workspace UI. Invitation workflows, complete corrective-action workflow screens, statutory document templates, employee self-service, notification delivery, subscription billing, malware scanning and end-to-end security testing still require implementation or verification. Do not use the platform for live employee records until all migrations have been applied and security testing has passed.
