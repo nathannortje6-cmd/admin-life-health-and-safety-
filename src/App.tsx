@@ -121,7 +121,8 @@ export default function App(){
  async function signOut(){await supabase?.auth.signOut();setSession(null);setTab("overview")}
  async function addEmployee(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
-  const payload={...employeeForm,employee_number:employeeForm.employee_number.trim()||null,email:employeeForm.email.trim()||null,phone:employeeForm.phone.trim()||null,job_title:employeeForm.job_title.trim()||null,department:employeeForm.department.trim()||null,company_id:company.id,employment_status:"Active",probation_end_date:employeeForm.probation_end_date||null};
+  const existingEmployee=editingEmployeeId?employees.find(item=>item.id===editingEmployeeId):undefined;
+  const payload={...employeeForm,employee_number:employeeForm.employee_number.trim()||null,email:employeeForm.email.trim()||null,phone:employeeForm.phone.trim()||null,job_title:employeeForm.job_title.trim()||null,department:employeeForm.department.trim()||null,company_id:company.id,employment_status:existingEmployee?.employment_status||"Active",probation_end_date:employeeForm.probation_end_date||null};
   const result=editingEmployeeId
    ? await supabase.from("hr_employees").update(payload).eq("id",editingEmployeeId).eq("company_id",company.id)
    : await supabase.from("hr_employees").insert(payload);
@@ -145,8 +146,11 @@ export default function App(){
   if(error)setError(error.message);else{if(["resignation","termination","offboarding"].includes(lifecycleForm.event_type)){const {error:statusError}=await supabase.from("hr_employees").update({employment_status:"Terminated",termination_date:lifecycleForm.effective_date||lifecycleForm.event_date,updated_at:new Date().toISOString()}).eq("id",lifecycleForm.employee_id).eq("company_id",company.id);if(statusError)setError("Lifecycle event saved, but employee status could not be updated: "+statusError.message)}setNotice("Employment lifecycle event added to the employee history.");setLifecycleForm({...lifecycleForm,details:""});setLifecycleChecklist(lifecycleForm.event_type==="onboarding"?onboardingChecklist.map(task=>({task,done:false})):["resignation","termination","offboarding"].includes(lifecycleForm.event_type)?offboardingChecklist.map(task=>({task,done:false})):[]);await loadCompanyData(company.id)}setBusy(false);
  }
  async function accrueLeave(ev:FormEvent){
-  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
-  const {error}=await supabase.rpc("accrue_employee_leave_hours",{target_company_id:company.id,target_employee_id:accrualForm.employee_id,target_period_key:accrualForm.period_key,target_ordinary_hours:Number(accrualForm.ordinary_hours)});
+  ev.preventDefault();if(!supabase||!company)return;
+  const ordinaryHours=Number(accrualForm.ordinary_hours);
+  if(!accrualForm.employee_id||!/^\d{4}-\d{2}$/.test(accrualForm.period_key)||!Number.isFinite(ordinaryHours)||ordinaryHours<=0||ordinaryHours>400){setError("Choose an employee, enter a YYYY-MM period and ordinary hours greater than 0 and no more than 400.");return;}
+  setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("accrue_employee_leave_hours",{target_company_id:company.id,target_employee_id:accrualForm.employee_id,target_period_key:accrualForm.period_key,target_ordinary_hours:ordinaryHours});
   if(error)setError(error.message);else{setNotice("Leave accrual recorded. The period key prevents duplicate accrual.");await loadCompanyData(company.id)}setBusy(false);
  }
  async function addCorrectiveAction(ev:FormEvent){
@@ -188,9 +192,12 @@ export default function App(){
   if(error)setError(error.message);else if(data?.signedUrl)window.open(data.signedUrl,"_blank","noopener,noreferrer");
  }
  async function addRisk(ev:FormEvent){
-  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
-  const likelihood=Number(riskForm.likelihood),severity=Number(riskForm.severity);
-  const {error}=await supabase.from("safety_risk_assessments").insert({...riskForm,company_id:company.id,likelihood,severity,residual_likelihood:Number(riskForm.residual_likelihood),residual_severity:Number(riskForm.residual_severity),review_date:riskForm.review_date||null,created_by:session?.user.id||null});
+  ev.preventDefault();if(!supabase||!company)return;
+  const likelihood=Number(riskForm.likelihood),severity=Number(riskForm.severity),residualLikelihood=Number(riskForm.residual_likelihood),residualSeverity=Number(riskForm.residual_severity);
+  if(!riskForm.activity_or_area.trim()||!riskForm.hazard.trim()||!riskForm.potential_harm.trim()||!riskForm.assessor.trim()){setError("Complete the work area, hazard, potential harm and assessor before saving.");return;}
+  if([likelihood,severity,residualLikelihood,residualSeverity].some(score=>!Number.isInteger(score)||score<1||score>5)){setError("Risk scores must be whole numbers from 1 to 5.");return;}
+  setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.from("safety_risk_assessments").insert({...riskForm,company_id:company.id,likelihood,severity,residual_likelihood:residualLikelihood,residual_severity:residualSeverity,review_date:riskForm.review_date||null,created_by:session?.user.id||null});
   if(error)setError(error.message);else{setNotice("Risk assessment saved.");setRiskForm({activity_or_area:"",hazard:"",potential_harm:"",persons_at_risk:"",existing_controls:"",likelihood:"3",severity:"3",additional_controls:"",residual_likelihood:"2",residual_severity:"2",assessor:"",review_date:""});await loadCompanyData(company.id)}setBusy(false);
  }
  async function addLeave(ev:FormEvent){
