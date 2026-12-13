@@ -161,3 +161,42 @@ grant execute on function public.company_list_members(uuid) to authenticated;
 grant execute on function public.company_list_invitations(uuid) to authenticated;
 grant execute on function public.company_set_member_role(uuid,text) to authenticated;
 grant execute on function public.accept_company_invitation(text) to authenticated;
+
+create or replace function public.company_remove_member(target_membership_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+declare target_company uuid; target_user uuid; target_role text;
+begin
+ select company_id,user_id,role into target_company,target_user,target_role
+ from public.company_memberships where id=target_membership_id;
+ if target_company is null or not public.is_company_admin(target_company) then raise exception 'Company administrator permission required.' using errcode='42501'; end if;
+ if target_user=auth.uid() then raise exception 'You cannot remove your own company access.' using errcode='42501'; end if;
+ if target_role='admin' or exists(select 1 from public.platform_owners where user_id=target_user) then raise exception 'Administrator and platform-owner access must be changed by the platform owner.' using errcode='42501'; end if;
+ delete from public.company_memberships where id=target_membership_id;
+ insert into public.platform_audit_events(actor_user_id,action,target_company_id,details)
+ values(auth.uid(),'company_member_removed',target_company,jsonb_build_object('membership_id',target_membership_id,'user_id',target_user));
+end;
+$$;
+
+create or replace function public.company_revoke_invitation(target_invitation_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path=public,pg_temp
+as $$
+declare target_company uuid; target_accepted timestamptz;
+begin
+ select company_id,accepted_at into target_company,target_accepted from public.company_invitations where id=target_invitation_id;
+ if target_company is null or not public.is_company_admin(target_company) then raise exception 'Company administrator permission required.' using errcode='42501'; end if;
+ if target_accepted is not null then raise exception 'An accepted invitation cannot be revoked.' using errcode='55000'; end if;
+ delete from public.company_invitations where id=target_invitation_id;
+end;
+$$;
+
+revoke all on function public.company_remove_member(uuid) from public,anon;
+revoke all on function public.company_revoke_invitation(uuid) from public,anon;
+grant execute on function public.company_remove_member(uuid) to authenticated;
+grant execute on function public.company_revoke_invitation(uuid) to authenticated;
