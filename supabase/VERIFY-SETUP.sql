@@ -1,4 +1,4 @@
--- Run after applying migrations 001–005 in the dedicated People & Safety project.
+-- Run after applying migrations 001–007 in the dedicated People & Safety project.
 -- This script is read-only and does not create or change application data.
 
 do $$
@@ -10,7 +10,7 @@ begin
   ('workplace_records'),('leave_requests'),('hr_employee_lifecycle_events'),
   ('employee_leave_balances'),('employee_leave_accruals'),('safety_training_sessions'),
   ('safety_training_attendance'),('safety_ppe_issues'),('safety_risk_assessments'),
-  ('safety_corrective_actions'),('company_evidence_files'),('safety_training_attendance')
+  ('safety_corrective_actions'),('company_evidence_files')
  ) as required(name)
  where to_regclass('public.'||required.name) is null;
  if missing is not null then raise exception 'Missing application tables: %',array_to_string(missing,', '); end if;
@@ -25,13 +25,17 @@ begin
  ) and not t.relrowsecurity;
  if missing is not null then raise exception 'RLS is not enabled on: %',array_to_string(missing,', '); end if;
 
- if to_regprocedure('public.get_my_company_employee_id(uuid)') is null or to_regprocedure('public.is_company_employee(uuid,uuid)') is null then\n  raise exception 'Employee self-service security functions are missing. Apply migration 007.';\n end if;\n\n if not exists(select 1 from storage.buckets where id='company-evidence' and public=false and file_size_limit=10485760) then
+ if to_regprocedure('public.get_my_company_employee_id(uuid)') is null or to_regprocedure('public.is_company_employee(uuid,uuid)') is null then
+  raise exception 'Employee self-service security functions are missing. Apply migration 007.';
+ end if;
+
+ if not exists(select 1 from storage.buckets where id='company-evidence' and public=false and file_size_limit=10485760) then
   raise exception 'Private company-evidence bucket is missing or has an unexpected size limit.';
  end if;
  if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='Company admins upload evidence') then
   raise exception 'Evidence upload policy is missing.';
  end if;
- if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='Company members read evidence') then
+ if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='Company admins read evidence') then
   raise exception 'Evidence read policy is missing.';
  end if;
 end $$;
