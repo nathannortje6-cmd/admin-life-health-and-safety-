@@ -21,7 +21,9 @@ export default function App(){
  const [tab,setTab]=useState<Tab>("overview"),[company,setCompany]=useState<Company|null>(null),[employees,setEmployees]=useState<Employee[]>([]),[records,setRecords]=useState<WorkRecord[]>([]),[leave,setLeave]=useState<LeaveRequest[]>([]),[isPlatformOwner,setIsPlatformOwner]=useState(false),[companies,setCompanies]=useState<Company[]>([]),[platformUsers,setPlatformUsers]=useState<PlatformUser[]>([]),[auditEvents,setAuditEvents]=useState<AuditEvent[]>([]),[lifecycleEvents,setLifecycleEvents]=useState<LifecycleEvent[]>([]),[leaveBalances,setLeaveBalances]=useState<LeaveBalance[]>([]);
  const [employeeForm,setEmployeeForm]=useState({employee_number:"",first_name:"",last_name:"",email:"",job_title:"",department:"",start_date:today()});
  const [recordForm,setRecordForm]=useState({record_type:"Incident",title:"",description:"",severity:"Medium",status:"Open",due_date:""});
- const [leaveForm,setLeaveForm]=useState({employee_id:"",leave_type:"Annual",start_date:today(),end_date:today(),hours:"8",reason:""});\n const [lifecycleForm,setLifecycleForm]=useState({employee_id:"",event_type:"onboarding",event_date:today(),effective_date:today(),title:"Employee onboarding",details:""});\n const [accrualForm,setAccrualForm]=useState({employee_id:"",period_key:today().slice(0,7),ordinary_hours:"160"});
+ const [leaveForm,setLeaveForm]=useState({employee_id:"",leave_type:"Annual",start_date:today(),end_date:today(),hours:"8",reason:""});
+ const [lifecycleForm,setLifecycleForm]=useState({employee_id:"",event_type:"onboarding",event_date:today(),effective_date:today(),title:"Employee onboarding",details:""});
+ const [accrualForm,setAccrualForm]=useState({employee_id:"",period_key:today().slice(0,7),ordinary_hours:"160"});
  const [search,setSearch]=useState("");
  useEffect(()=>{if(!supabase){setBoot(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setBoot(false)});const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setSession(s));return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(session)void loadWorkspace();else{setCompany(null);setEmployees([]);setRecords([]);setLeave([]);setIsPlatformOwner(false)}},[session?.user.id]);
@@ -80,7 +82,17 @@ export default function App(){
   const {error}=await supabase.from("workplace_records").insert({...recordForm,company_id:company.id,created_by:session?.user.id||null,due_date:recordForm.due_date||null});
   if(error)setError(error.message);else{setNotice("Register entry saved.");setRecordForm({record_type:tab==="safety"?"Incident":"Onboarding",title:"",description:"",severity:"Medium",status:"Open",due_date:""});await loadCompanyData(company.id)}setBusy(false);
  }
- async function addLifecycleEvent(ev:FormEvent){\n  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");\n  const {error}=await supabase.from("hr_employee_lifecycle_events").insert({...lifecycleForm,company_id:company.id,created_by:session?.user.id||null,effective_date:lifecycleForm.effective_date||null});\n  if(error)setError(error.message);else{setNotice("Employment lifecycle event added to the employee history.");setLifecycleForm({...lifecycleForm,details:""});await loadCompanyData(company.id)}setBusy(false);\n }\n async function accrueLeave(ev:FormEvent){\n  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");\n  const {error}=await supabase.rpc("accrue_employee_leave_hours",{target_company_id:company.id,target_employee_id:accrualForm.employee_id,target_period_key:accrualForm.period_key,target_ordinary_hours:Number(accrualForm.ordinary_hours)});\n  if(error)setError(error.message);else{setNotice("Leave accrual recorded. The period key prevents duplicate accrual.");await loadCompanyData(company.id)}setBusy(false);\n }\n async function addLeave(ev:FormEvent){
+ async function addLifecycleEvent(ev:FormEvent){
+  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.from("hr_employee_lifecycle_events").insert({...lifecycleForm,company_id:company.id,created_by:session?.user.id||null,effective_date:lifecycleForm.effective_date||null});
+  if(error)setError(error.message);else{setNotice("Employment lifecycle event added to the employee history.");setLifecycleForm({...lifecycleForm,details:""});await loadCompanyData(company.id)}setBusy(false);
+ }
+ async function accrueLeave(ev:FormEvent){
+  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("accrue_employee_leave_hours",{target_company_id:company.id,target_employee_id:accrualForm.employee_id,target_period_key:accrualForm.period_key,target_ordinary_hours:Number(accrualForm.ordinary_hours)});
+  if(error)setError(error.message);else{setNotice("Leave accrual recorded. The period key prevents duplicate accrual.");await loadCompanyData(company.id)}setBusy(false);
+ }
+ async function addLeave(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
   const {error}=await supabase.from("leave_requests").insert({...leaveForm,company_id:company.id,hours:Number(leaveForm.hours),status:"Pending",reason:leaveForm.reason||null});
   if(error)setError(error.message);else{setNotice("Leave request submitted for approval.");setLeaveForm({...leaveForm,reason:""});await loadCompanyData(company.id)}setBusy(false);
