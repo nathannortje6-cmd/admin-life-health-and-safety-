@@ -2,6 +2,7 @@ import logoUrl from "../admin life health and safety .jpeg";
 import { useEffect,useMemo,useState } from "react";
 import { Activity,CalendarDays,FileText,HardHat,LogOut,Plus,ShieldCheck,Users,UserRound } from "lucide-react";
 import Documents from "./components/Documents";
+import SafetyRegisters from "./components/SafetyRegisters";
 import type { FormEvent, ReactNode } from "react";
 import { hasSupabaseConfig,supabase } from "./lib/supabase";
 import type { Session } from "@supabase/supabase-js";
@@ -96,7 +97,7 @@ export default function App(){
  async function signOut(){await supabase?.auth.signOut();setSession(null);setTab("overview")}
  async function addEmployee(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
-  const payload={...employeeForm,company_id:company.id,employment_status:"Active",probation_end_date:employeeForm.probation_end_date||null};
+  const payload={...employeeForm,employee_number:employeeForm.employee_number.trim()||null,email:employeeForm.email.trim()||null,phone:employeeForm.phone.trim()||null,job_title:employeeForm.job_title.trim()||null,department:employeeForm.department.trim()||null,company_id:company.id,employment_status:"Active",probation_end_date:employeeForm.probation_end_date||null};
   const result=editingEmployeeId
    ? await supabase.from("hr_employees").update(payload).eq("id",editingEmployeeId).eq("company_id",company.id)
    : await supabase.from("hr_employees").insert(payload);
@@ -104,13 +105,13 @@ export default function App(){
  }
  async function addRecord(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
-  const {error}=await supabase.from("workplace_records").insert({...recordForm,company_id:company.id,created_by:session?.user.id||null,due_date:recordForm.due_date||null});
-  if(error)setError(error.message);else{setNotice("Register entry saved.");setRecordForm({record_type:tab==="safety"?"Incident":"Onboarding",title:"",description:"",severity:"Medium",status:"Open",due_date:""});await loadCompanyData(company.id)}setBusy(false);
+  const {error}=await supabase.from("workplace_records").insert({...recordForm,company_id:company.id,created_by:session?.user.id||null,due_date:recordForm.due_date||null,employee_id:recordForm.employee_id||null});
+  if(error)setError(error.message);else{setNotice("Register entry saved.");setRecordForm({record_type:tab==="safety"?"Incident":"Onboarding",title:"",description:"",severity:"Medium",status:"Open",due_date:"",employee_id:""});await loadCompanyData(company.id)}setBusy(false);
  }
- async function addLifecycleEvent(ev:FormEvent){
+ async function updateWorkRecord(id:string,status:string){\n  if(!supabase||!company)return;setBusy(true);setError("");setNotice("");\n  const {error}=await supabase.from("workplace_records").update({status,closed_at:status==="Closed"?new Date().toISOString():null,closed_by:status==="Closed"?session?.user.id:null,updated_at:new Date().toISOString()}).eq("id",id).eq("company_id",company.id);\n  if(error)setError(error.message);else{setNotice("Register status updated.");await loadCompanyData(company.id)}setBusy(false);\n }\n async function addLifecycleEvent(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
   const {error}=await supabase.from("hr_employee_lifecycle_events").insert({...lifecycleForm,company_id:company.id,created_by:session?.user.id||null,effective_date:lifecycleForm.effective_date||null});
-  if(error)setError(error.message);else{setNotice("Employment lifecycle event added to the employee history.");setLifecycleForm({...lifecycleForm,details:""});await loadCompanyData(company.id)}setBusy(false);
+  if(error)setError(error.message);else{if(["resignation","termination","offboarding"].includes(lifecycleForm.event_type)){const {error:statusError}=await supabase.from("hr_employees").update({employment_status:"Terminated",termination_date:lifecycleForm.effective_date||lifecycleForm.event_date,updated_at:new Date().toISOString()}).eq("id",lifecycleForm.employee_id).eq("company_id",company.id);if(statusError)setError("Lifecycle event saved, but employee status could not be updated: "+statusError.message)}setNotice("Employment lifecycle event added to the employee history.");setLifecycleForm({...lifecycleForm,details:""});await loadCompanyData(company.id)}setBusy(false);
  }
  async function accrueLeave(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
@@ -200,11 +201,11 @@ export default function App(){
     <Field label="Record type"><select value={recordForm.record_type} onChange={e=>setRecordForm({...recordForm,record_type:e.target.value})}>{["Incident","Near miss","Hazard","Safety inspection","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident"].map(x=><option key={x}>{x}</option>)}</select></Field>
     <Field label="Title"><input required value={recordForm.title} onChange={e=>setRecordForm({...recordForm,title:e.target.value})} placeholder="Short description"/></Field>
     <Field label="Severity"><select value={recordForm.severity} onChange={e=>setRecordForm({...recordForm,severity:e.target.value})}>{["Low","Medium","High","Critical"].map(x=><option key={x}>{x}</option>)}</select></Field>
-    <Field label="Follow-up due date"><input type="date" value={recordForm.due_date} onChange={e=>setRecordForm({...recordForm,due_date:e.target.value})}/></Field>
+    <Field label="Follow-up due date"><input type="date" value={recordForm.due_date} onChange={e=>setRecordForm({...recordForm,due_date:e.target.value})}/></Field>\n    <Field label="Related employee (optional)"><select value={recordForm.employee_id||""} onChange={e=>setRecordForm({...recordForm,employee_id:e.target.value})}><option value="">Not linked</option>{employees.map(e=><option key={e.id} value={e.id}>{e.first_name} {e.last_name}</option>)}</select></Field>
     <Field label="Details, location and immediate controls" full><textarea required value={recordForm.description} onChange={e=>setRecordForm({...recordForm,description:e.target.value})} placeholder="What happened or was observed? Where? Who may be affected? What immediate controls were put in place?"/></Field>
     <div className="field"><button className="btn" disabled={busy}><Plus size={14}/> Save register entry</button></div>
    </form></div>
-   <div className="card tablewrap" style={{marginTop:14}}><table><thead><tr><th>Entry</th><th>Type</th><th>Severity</th><th>Status</th><th>Due</th><th>Logged</th></tr></thead><tbody>{records.filter(r=>["Incident","Near miss","Hazard","Safety inspection","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident"].includes(r.record_type)).map(r=><tr key={r.id}><td>{r.title}<div className="muted">{r.description}</div></td><td>{r.record_type}</td><td>{r.severity||"—"}</td><td><span className="badge">{r.status}</span></td><td>{r.due_date||"—"}</td><td>{new Date(r.created_at).toLocaleDateString("en-ZA")}</td></tr>)}</tbody></table>{!records.some(r=>["Incident","Near miss","Hazard","Safety inspection","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident"].includes(r.record_type))&&<div className="empty">No incidents, hazards or inspections recorded yet.</div>}</div>
+   <div className="card tablewrap" style={{marginTop:14}}><table><thead><tr><th>Entry</th><th>Type</th><th>Severity</th><th>Status</th><th>Due</th><th>Logged</th></tr></thead><tbody>{records.filter(r=>["Incident","Near miss","Hazard","Safety inspection","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident"].includes(r.record_type)).map(r=><tr key={r.id}><td>{r.title}<div className="muted">{r.description}</div></td><td>{r.record_type}</td><td>{r.severity||"—"}</td><td><select aria-label={"Update "+r.title} value={r.status} onChange={e=>void updateWorkRecord(r.id,e.target.value)}><option>Open</option><option>In progress</option><option>Closed</option><option>Archived</option></select></td><td>{r.due_date||"—"}</td><td>{new Date(r.created_at).toLocaleDateString("en-ZA")}</td></tr>)}</tbody></table>{!records.some(r=>["Incident","Near miss","Hazard","Safety inspection","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident"].includes(r.record_type))&&<div className="empty">No incidents, hazards or inspections recorded yet.</div>}</div>
    <div className="sectionhead"><div><h2>Workplace risk assessment</h2><span className="muted">Score = likelihood × severity, using a 1–5 scale.</span></div></div>
    <div className="card"><form onSubmit={addRisk} className="formgrid">
     <Field label="Activity or area"><input required value={riskForm.activity_or_area} onChange={e=>setRiskForm({...riskForm,activity_or_area:e.target.value})}/></Field>
@@ -230,7 +231,7 @@ export default function App(){
     <div className="field"><button className="btn" disabled={busy}><Plus size={14}/> Assign action</button></div>
    </form></div>
    <div className="card tablewrap" style={{marginTop:14}}><table><thead><tr><th>Action</th><th>Owner</th><th>Due</th><th>Priority</th><th>Status</th><th>Update</th></tr></thead><tbody>{actions.map(a=><tr key={a.id}><td>{a.action_title}<div className="muted">{a.action_detail}</div></td><td>{a.responsible_person}</td><td>{a.due_date}</td><td>{a.priority}</td><td><span className="badge">{a.status}</span></td><td><select aria-label={"Update "+a.action_title} value={a.status} onChange={e=>void updateCorrectiveAction(a.id,e.target.value)}>{["Open","In progress","Awaiting verification","Closed"].map(x=><option key={x}>{x}</option>)}</select></td></tr>)}</tbody></table>{!actions.length&&<div className="empty">No corrective actions assigned yet.</div>}</div>
-   <div className="sectionhead"><h2>Private evidence vault</h2><span className="muted">PDF and PNG only · maximum 10 MB · immutable after upload</span></div>
+   <SafetyRegisters companyId={company.id} employees={employees}/><div className="sectionhead"><h2>Private evidence vault</h2><span className="muted">PDF and PNG only · maximum 10 MB · immutable after upload</span></div>
    <div className="card"><form onSubmit={uploadEvidence} className="formgrid">
     <Field label="Evidence category"><select value={evidenceCategory} onChange={e=>setEvidenceCategory(e.target.value)}>{["Incident evidence","Risk assessment","Inspection","Training","PPE","Medical / exposure","Other safety evidence"].map(x=><option key={x}>{x}</option>)}</select></Field>
     <Field label="PDF or PNG file"><input name="evidence_file" type="file" accept="application/pdf,image/png" required/></Field>
