@@ -45,6 +45,7 @@ export default function App(){
  async function loadWorkspace(){
   if(!supabase||!session)return;
   setBusy(true);setError("");
+  if(invitationToken){const {error:inviteError}=await supabase.rpc("accept_company_invitation",{target_token:invitationToken});if(inviteError){setError(inviteError.message);setBusy(false);return;}setInvitationToken("");window.history.replaceState({},"",window.location.pathname);}
   const {data:owner,error:ownerError}=await supabase.rpc("is_platform_owner");
   if(ownerError){setError("Platform permissions could not be checked. Apply the database migration before continuing.");setBusy(false);return;}
   setIsPlatformOwner(owner===true);
@@ -93,8 +94,9 @@ export default function App(){
   ev.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");
   try{
    if(mode==="signup"){
-    if(companyName.trim().length<2||fullName.trim().length<2)throw new Error("Enter your name and company name.");
-    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:{full_name:fullName.trim(),company_name:companyName.trim()}}});
+    if(fullName.trim().length<2||(!invitationToken&&companyName.trim().length<2))throw new Error(invitationToken?"Enter your full name.":"Enter your name and company name.");
+    const metadata:Record<string,string>={full_name:fullName.trim()};if(invitationToken)metadata.company_invitation_token=invitationToken;else metadata.company_name=companyName.trim();
+    const {data,error}=await supabase.auth.signUp({email:email.trim(),password,options:{data:metadata,emailRedirectTo:window.location.origin+(invitationToken?"/?invite="+encodeURIComponent(invitationToken):"")}});
     if(error)throw error;
     if(data.session){setSession(data.session);setNotice("Your workspace is ready.");}
     else setNotice(invitationToken?"Check your email to verify your address and finish joining the invited company.":"Check your email to verify your account. Your company workspace will be available after verification.");
