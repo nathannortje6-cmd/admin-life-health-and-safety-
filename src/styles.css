@@ -222,3 +222,30 @@ th{color:#6f8075!important}td{color:#263a2e!important;border-bottom-color:#e2e9d
  .nav{gap:2px}
  .nav button{padding:9px 11px}
 }
+
+
+/* Accessibility pass: stronger text contrast and clearer dashboard figures */
+:root{
+ --al-text-strong:#183326;
+ --al-text-body:#344b3c;
+ --al-text-muted:#53685a;
+}
+body,.main{color:var(--al-text-strong)!important}
+.title,.sectionhead h2,.card h2,.card h3,.record h3{color:#183326!important}
+.sub,.muted,.statnote,.record p,.empty{color:var(--al-text-muted)!important}
+.statlabel{color:#405b49!important;font-weight:700!important}
+.statvalue{color:#174b30!important;font-size:32px!important;font-weight:800!important}
+.statnote{font-size:12px!important;font-weight:600!important}
+.eyebrow{color:#286b4b!important;font-weight:800!important}
+.field label{color:#344f3e!important;font-size:12px!important;font-weight:700!important}
+.tabs button{color:#40594a!important;font-weight:600!important}
+.tabs button.active{color:#155d39!important;font-weight:800!important}
+th{color:#405b49!important;font-weight:800!important}
+td{color:#263b2e!important}
+.record p,.card p{color:#4d6254!important}
+.field input::placeholder,.field textarea::placeholder,.search::placeholder,
+.documents-layout .search input::placeholder{color:#687b6d!important;opacity:1!important}
+.badge{color:#1e5837!important;font-weight:700!important}
+.notice{color:#294f36!important}
+.sidefoot{color:#d2e1d5!important}
+@media(max-width:560px){.statvalue{font-size:28px!important}.statlabel{font-size:12px!important}.statnote{font-size:11px!important}}
