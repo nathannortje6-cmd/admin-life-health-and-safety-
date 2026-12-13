@@ -131,6 +131,9 @@ declare company_label text; created_company_id uuid; invite_token text; invitati
 begin
  invite_token:=nullif(trim(coalesce(new.raw_user_meta_data->>'company_invitation_token','')),'');
  if invite_token is not null then
+  -- Do not consume a bearer link until Supabase has confirmed the invited email.
+  -- If confirmation is disabled, the signed-in app accepts it through the RPC.
+  if new.email_confirmed_at is null then return new; end if;
   select * into invitation from public.company_invitations
   where token_hash=encode(digest(invite_token,'sha256'),'hex')
     and lower(email)=lower(new.email)
