@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Admin Life Health & Safety",
+  "short_name": "Admin Life H&S",
+  "description": "People management, HR, leave administration and workplace health and safety.",
+  "lang": "en-ZA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1715",
+  "theme_color": "#101a18",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/admin-life-health-and-safety-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
