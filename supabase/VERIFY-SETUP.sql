@@ -10,7 +10,7 @@ begin
   ('workplace_records'),('leave_requests'),('hr_employee_lifecycle_events'),
   ('employee_leave_balances'),('employee_leave_accruals'),('safety_training_sessions'),
   ('safety_training_attendance'),('safety_ppe_issues'),('safety_risk_assessments'),
-  ('safety_corrective_actions'),('company_evidence_files')
+  ('safety_corrective_actions'),('company_evidence_files'),('safety_training_attendance')
  ) as required(name)
  where to_regclass('public.'||required.name) is null;
  if missing is not null then raise exception 'Missing application tables: %',array_to_string(missing,', '); end if;
@@ -45,7 +45,7 @@ where schemaname in ('public','storage')
  and (tablename in ('companies','company_memberships','hr_employees','workplace_records',
  'leave_requests','hr_employee_lifecycle_events','employee_leave_balances','employee_leave_accruals',
  'safety_training_sessions','safety_training_attendance','safety_ppe_issues','safety_risk_assessments',
- 'safety_corrective_actions','company_evidence_files','objects'))
+ 'safety_corrective_actions','company_evidence_files','safety_training_attendance','objects'))
 order by schemaname,tablename,policyname;
 
 -- Provision the platform owner only after they have registered and verified their email:
