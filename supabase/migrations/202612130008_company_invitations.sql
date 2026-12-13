@@ -79,12 +79,13 @@ language plpgsql
 security definer
 set search_path=public,pg_temp
 as $$
-declare target_company uuid; target_user uuid;
+declare target_company uuid; target_user uuid; current_role text;
 begin
  if target_role not in ('manager','employee','viewer') then raise exception 'Company admins cannot grant administrator access.' using errcode='22023'; end if;
- select company_id,user_id into target_company,target_user from public.company_memberships where id=target_membership_id;
+ select company_id,user_id,role into target_company,target_user,current_role from public.company_memberships where id=target_membership_id;
  if target_company is null or not public.is_company_admin(target_company) then raise exception 'Company administrator permission required.' using errcode='42501'; end if;
  if target_user=auth.uid() then raise exception 'You cannot change your own company role here.' using errcode='42501'; end if;
+ if current_role='admin' then raise exception 'Company administrator roles can only be changed by the platform owner.' using errcode='42501'; end if;
  if target_role='employee' and not exists(select 1 from public.hr_employees e join auth.users u on u.id=target_user where e.company_id=target_company and e.email is not null and lower(trim(e.email))=lower(trim(u.email))) then
   raise exception 'Add an employee record with the same email address before assigning Employee access.' using errcode='23514';
  end if;
