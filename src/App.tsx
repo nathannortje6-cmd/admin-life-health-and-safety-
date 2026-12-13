@@ -176,6 +176,7 @@ export default function App(){
   setBusy(true);setError("");setNotice("");
   const safeName=file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"evidence";
   const path=company.id+"/"+crypto.randomUUID()+"-"+safeName;
+  const {error:limitError}=await supabase.rpc("reserve_evidence_upload",{target_company_id:company.id});if(limitError){setError(limitError.message);setBusy(false);return;}
   const uploaded=await supabase.storage.from("company-evidence").upload(path,file,{contentType:file.type,upsert:false});
   if(uploaded.error){setError(uploaded.error.message);setBusy(false);return;}
   const saved=await supabase.from("company_evidence_files").insert({company_id:company.id,employee_id:evidenceEmployeeId||null,object_path:path,original_name:file.name,mime_type:file.type,file_size:file.size,category:evidenceCategory,notes:evidenceNotes,uploaded_by:session.user.id});
