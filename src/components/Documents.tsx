@@ -25,7 +25,7 @@ const templates:Template[] = [
 const categories:Category[]=["HR","Leave","Health & safety","Employee records"];
 const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
 export default function Documents({companyName,companyId}:{companyName:string;companyId:string}){
- const [category,setCategory]=useState<string>("Health & safety"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates[0]),[values,setValues]=useState<Record<string,string>>({}),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
+ const [category,setCategory]=useState<string>("Health & safety"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates.find(t=>t.category==="Health & safety")||templates[0]),[values,setValues]=useState<Record<string,string>>({}),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
  const visible=useMemo(()=>templates.filter(t=>t.category===category&&(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query.toLowerCase())),[category,query]);
  async function saveTemplate(){
   if(!companyId){setMessage("Your company workspace is still loading. Please try again in a moment.");return;}
@@ -47,7 +47,7 @@ export default function Documents({companyName,companyId}:{companyName:string;co
  return <div>
   <div className="sectionhead"><div><h2>Forms &amp; Records</h2><span className="muted">Company templates, registers and official government resources</span></div><span className="badge">{templates.length} templates</span></div>
   <div className="toolbar"><div className="search" style={{display:"flex",gap:8,alignItems:"center"}}><input aria-label="Search documents" style={{background:"transparent",border:0,outline:0,color:"inherit",width:"100%"}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search forms and templates…"/></div></div>
-  <div className="tabs" style={{marginTop:15}}>{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
+  <div className="tabs" style={{marginTop:15}}>{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>{setCategory(c);const next=templates.find(t=>t.category===c);if(next){setSelected(next);setValues({})}}}>{c}</button>)}</div>
   <div className="grid documents-layout" style={{gridTemplateColumns:"minmax(240px, .85fr) minmax(0,1.5fr)",alignItems:"start"}}>
    <div className="grid" style={{gap:9}}>{visible.map(t=><button key={t.id} className="record" onClick={()=>{setSelected(t);setValues({})}} style={{textAlign:"left",cursor:"pointer",borderColor:selected.id===t.id?"#a9cd97":"#2c4438"}}><div className="toolbar" style={{justifyContent:"space-between"}}><span className="badge">{t.category}</span></div><h3 style={{marginTop:10}}>{t.title}</h3><p>{t.description}</p></button>)}{!visible.length&&<div className="empty">No matching templates.</div>}</div>
    <div className="card">
