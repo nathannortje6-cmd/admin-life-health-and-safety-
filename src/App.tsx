@@ -143,12 +143,18 @@ export default function App(){
   const {error}=await supabase.from("safety_corrective_actions").insert({...actionForm,company_id:company.id,created_by:session.user.id});
   if(error)setError(error.message);else{setActionForm({action_title:"",action_detail:"",responsible_person:"",due_date:today(),priority:"Medium"});setNotice("Corrective action assigned.");await loadCompanyData(company.id)}setBusy(false);
  }
- async function updateCorrectiveAction(id:string,status:string){
+ async function updateCorrectiveAction(id:string,status:string,completionNotes?:string){
   if(!supabase||!company)return;
   const update:Record<string,unknown>={status,updated_at:new Date().toISOString()};
-  if(status==="Closed")update.completed_at=new Date().toISOString();
+  if(status==="Closed")update.completed_at=new Date().toISOString();else update.completed_at=null;
+  if(completionNotes!==undefined)update.completion_notes=completionNotes;
   const {error}=await supabase.from("safety_corrective_actions").update(update).eq("id",id);
   if(error)setError(error.message);else{setNotice("Corrective action updated.");await loadCompanyData(company.id)}
+ }
+ async function updateRiskStatus(id:string,status:string){
+  if(!supabase||!company)return;
+  const {error}=await supabase.from("safety_risk_assessments").update({status,updated_at:new Date().toISOString()}).eq("id",id).eq("company_id",company.id);
+  if(error)setError(error.message);else{setNotice("Risk assessment status updated.");await loadCompanyData(company.id)}
  }
  async function uploadEvidence(ev:FormEvent){
   ev.preventDefault();if(!supabase||!company||!session)return;
