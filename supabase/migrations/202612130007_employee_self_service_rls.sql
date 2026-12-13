@@ -21,7 +21,7 @@ as $$
     and c.status='active'
     and e.id=target_employee_id
     and e.email is not null
-    and lower(trim(e.email))=lower(trim(u.email))
+    and e.id=(select matched.id from public.hr_employees matched where matched.company_id=target_company_id and matched.email is not null and lower(trim(matched.email))=lower(trim(u.email)) order by matched.created_at asc limit 1)
  );
 $$;
 
