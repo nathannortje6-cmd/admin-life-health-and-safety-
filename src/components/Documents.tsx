@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Download, FileText, Printer, Search, ShieldCheck } from "lucide-react";
+import { FileText, Printer, Search, ShieldCheck } from "lucide-react";
 
 type Category = "HR" | "Leave" | "Health & safety" | "Employee records";
 type Template = { id:string; title:string; category:Category; description:string; fields:string[]; guidance:string };
