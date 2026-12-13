@@ -40,7 +40,8 @@ export default function App(){
  const [actions,setActions]=useState<CorrectiveAction[]>([]);
  const [actionForm,setActionForm]=useState({action_title:"",action_detail:"",responsible_person:"",due_date:today(),priority:"Medium"});
  const [evidenceCategory,setEvidenceCategory]=useState("Safety evidence");
- const [evidenceNotes,setEvidenceNotes]=useState("");\n const [evidenceEmployeeId,setEvidenceEmployeeId]=useState("");
+ const [evidenceNotes,setEvidenceNotes]=useState("");
+ const [evidenceEmployeeId,setEvidenceEmployeeId]=useState("");
  const [riskForm,setRiskForm]=useState({activity_or_area:"",hazard:"",potential_harm:"",persons_at_risk:"",existing_controls:"",likelihood:"3",severity:"3",additional_controls:"",residual_likelihood:"2",residual_severity:"2",assessor:"",review_date:""});
  useEffect(()=>{if(!supabase){setBoot(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setBoot(false)});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==="PASSWORD_RECOVERY")setMode("update")});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(session)void loadWorkspace();else{setCompany(null);setEmployees([]);setRecords([]);setLeave([]);setMembershipRole("admin");setMyEmployeeId("");setIsPlatformOwner(false)}},[session?.user.id]);
