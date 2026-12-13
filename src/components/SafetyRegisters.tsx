@@ -74,8 +74,7 @@ export default function SafetyRegisters({ companyId, employees, actions = [], ri
       setError("Add a corrective action, responsible person and due date for inspection findings that need action.");
       setBusy(false); return;
     }
-    const description = [inspectionForm.findings.trim(), ...failed.map(({ label }) => label + ": action required")].filter(Boolean).join("
-");
+    const description = [inspectionForm.findings.trim(), ...failed.map(({ label }) => label + ": action required")].filter(Boolean).join("\n");
     const { data: saved, error: saveError } = await supabase.from("workplace_records").insert({
       company_id: companyId, record_type: "Safety inspection", title: "Workplace inspection — " + inspectionForm.area,
       description, status: failed.length ? "Open" : "Closed", severity: failed.length ? "High" : "Low",
