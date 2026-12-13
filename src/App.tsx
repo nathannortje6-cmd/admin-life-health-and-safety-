@@ -40,7 +40,7 @@ export default function App(){
  const [actions,setActions]=useState<CorrectiveAction[]>([]);
  const [actionForm,setActionForm]=useState({action_title:"",action_detail:"",responsible_person:"",due_date:today(),priority:"Medium"});
  const [evidenceCategory,setEvidenceCategory]=useState("Safety evidence");
- const [evidenceNotes,setEvidenceNotes]=useState("");
+ const [evidenceNotes,setEvidenceNotes]=useState("");\n const [evidenceEmployeeId,setEvidenceEmployeeId]=useState("");
  const [riskForm,setRiskForm]=useState({activity_or_area:"",hazard:"",potential_harm:"",persons_at_risk:"",existing_controls:"",likelihood:"3",severity:"3",additional_controls:"",residual_likelihood:"2",residual_severity:"2",assessor:"",review_date:""});
  useEffect(()=>{if(!supabase){setBoot(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setBoot(false)});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==="PASSWORD_RECOVERY")setMode("update")});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(session)void loadWorkspace();else{setCompany(null);setEmployees([]);setRecords([]);setLeave([]);setMembershipRole("admin");setMyEmployeeId("");setIsPlatformOwner(false)}},[session?.user.id]);
@@ -179,7 +179,7 @@ export default function App(){
   if(uploaded.error){setError(uploaded.error.message);setBusy(false);return;}
   const saved=await supabase.from("company_evidence_files").insert({company_id:company.id,employee_id:evidenceEmployeeId||null,object_path:path,original_name:file.name,mime_type:file.type,file_size:file.size,category:evidenceCategory,notes:evidenceNotes,uploaded_by:session.user.id});
   if(saved.error){setError("File uploaded but its evidence register entry failed. Contact an administrator before retrying: "+saved.error.message);setBusy(false);return;}
-  setEvidenceNotes("");form.reset();setNotice("Evidence uploaded to the private company vault. Evidence cannot be edited or deleted from the app.");await loadCompanyData(company.id);setBusy(false);
+  setEvidenceNotes("");setEvidenceEmployeeId("");form.reset();setNotice("Evidence uploaded to the private company vault. Evidence cannot be edited or deleted from the app.");await loadCompanyData(company.id);setBusy(false);
  }
  async function openEvidence(path:string){
   if(!supabase)return;const {data,error}=await supabase.storage.from("company-evidence").createSignedUrl(path,60);
