@@ -43,7 +43,7 @@ export default function App(){
  const [evidenceNotes,setEvidenceNotes]=useState("");
  const [evidenceEmployeeId,setEvidenceEmployeeId]=useState("");
  const [riskForm,setRiskForm]=useState({activity_or_area:"",hazard:"",potential_harm:"",persons_at_risk:"",existing_controls:"",likelihood:"3",severity:"3",additional_controls:"",residual_likelihood:"2",residual_severity:"2",assessor:"",review_date:""});
- useEffect(()=>{if(!supabase){setBoot(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setBoot(false)});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{setSession(s);if(event==="PASSWORD_RECOVERY")setMode("update")});return()=>subscription.unsubscribe()},[]);
+ useEffect(()=>{if(!supabase){setBoot(false);return;}let active=true;supabase.auth.getSession().then(({data,error})=>{if(!active)return;if(error)setError("Could not restore your sign-in session: "+error.message);setSession(data.session);setBoot(false)}).catch((cause:unknown)=>{if(!active)return;setError(cause instanceof Error?cause.message:"Could not connect to the authentication service.");setBoot(false)});const {data:{subscription}}=supabase.auth.onAuthStateChange((event,s)=>{if(!active)return;setSession(s);if(event==="PASSWORD_RECOVERY")setMode("update")});return()=>{active=false;subscription.unsubscribe()}},[]);
  useEffect(()=>{if(session)void loadWorkspace();else{setCompany(null);setEmployees([]);setRecords([]);setLeave([]);setMembershipRole("admin");setMyEmployeeId("");setIsPlatformOwner(false)}},[session?.user.id]);
  async function loadWorkspace(){
   if(!supabase||!session)return;
