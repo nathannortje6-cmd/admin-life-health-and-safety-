@@ -55,7 +55,7 @@ export default function App(){
   const {data:membership,error:memberError}=await supabase.from("company_memberships").select("company_id,role,companies(id,name,status,created_at)").eq("user_id",session.user.id).limit(1).maybeSingle();
   if(memberError){setError(memberError.message);setBusy(false);return;}
   const co=membership?.companies as unknown as Company|undefined;
-  if(co){setCompany(co);setMembershipRole(membership?.role||"viewer");if(membership?.role==="employee"){const {data:employeeId,error:employeeError}=await supabase.rpc("get_my_company_employee_id",{target_company_id:co.id});if(employeeError||!employeeId){setError(employeeError?.message||"Your account is not linked to an employee record. Ask your company administrator to check your work email.");setBusy(false);return;}setMyEmployeeId(employeeId);setLeaveForm(previous=>({...previous,employee_id:employeeId}));}else setMyEmployeeId("");await loadCompanyData(co.id)}
+  if(co){setCompany(co);setTab("overview");setMembershipRole(membership?.role||"viewer");if(membership?.role==="employee"){const {data:employeeId,error:employeeError}=await supabase.rpc("get_my_company_employee_id",{target_company_id:co.id});if(employeeError||!employeeId){setError(employeeError?.message||"Your account is not linked to an employee record. Ask your company administrator to check your work email.");setBusy(false);return;}setMyEmployeeId(employeeId);setLeaveForm(previous=>({...previous,employee_id:employeeId}));}else setMyEmployeeId("");await loadCompanyData(co.id)}
   else if(owner===true){setTab("platform");await loadPlatformData()}
   else setError("No company workspace is linked to this account. Sign out and register a company account, or ask your company administrator for access.");
   setBusy(false);
