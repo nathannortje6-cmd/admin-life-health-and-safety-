@@ -31,4 +31,17 @@ Use a dedicated Supabase project. Never reuse another product's project URL, API
 - Private, immutable PDF/PNG evidence storage; South African statutory forms and guidance; editable HR, leave and safety templates.
 - Platform-owner company controls and privacy-safe aggregate dashboards for restricted roles.
 
-The application code and CI build are being prepared on the separate `main-2.0-not-approved` branch. This is not production sign-off. The database migrations 001–009 still need to be applied to the dedicated Supabase project and the included verification script must return PASS. Automated invitation email delivery, notification delivery, live subscription billing, malware scanning (deliberately deferred until final launch) and end-to-end security testing remain outstanding. Do not use live employee records until the migrations have been applied and the security checks have passed.
+The application is maintained on the separate `main-2.0-not-approved` branch until the owner explicitly approves promotion. A successful CI build verifies TypeScript compilation and the Vite production bundle only; it does not verify live Supabase behavior, RLS, email delivery, billing, or browser/device workflows. Before production use: apply migrations 001–010 in order to the dedicated Supabase project; run `supabase/VERIFY-SETUP.sql` and confirm `PASS`; manually execute the acceptance checks below using test accounts from at least two separate companies; configure Auth email/SMTP and allowed redirect URLs; and verify backup/restore procedures. Do not enter real employee records until these checks pass.
+
+## Production acceptance checks
+
+1. **Company isolation:** create two test companies and confirm each administrator, manager, employee and viewer can only access the records and files permitted for their own company and role. Attempt direct table/API access as well as normal UI navigation.
+2. **Account lifecycle:** verify email confirmation, sign-in, sign-out, password reset, password update and expired/invalid invitation behavior. Confirm invitation links are single-use, email-bound and expire after seven days.
+3. **Roles:** verify employee accounts can access only their own profile, linked evidence and leave records; viewers remain read-only; company admins cannot grant or alter platform-owner/admin privileges.
+4. **HR:** create and edit an employee, record onboarding and offboarding events, verify checklists persist, and confirm offboarding updates employment status without deleting historical records.
+5. **Leave:** submit, decline and approve leave requests; test insufficient annual balance and duplicate accrual period handling; verify balances update transactionally.
+6. **Safety:** create incidents, risk assessments, inspections, corrective actions, training and PPE records; verify failed inspection actions, due/overdue reminders, status updates and evidence links.
+7. **Evidence:** test PDF/PNG uploads, reject other formats and files over 10 MB, verify the upload rate limit, ensure private signed links expire, and confirm employee accounts cannot access another employee's files.
+8. **Responsive use:** complete the main workflows on current desktop and mobile browsers, including keyboard navigation, narrow screens, file upload and date inputs.
+
+Automated invitation email delivery, notification delivery and live subscription billing require provider configuration/integration and are not represented as complete. Malware scanning is deliberately deferred until final launch as previously requested. These are release gates, not features that a green frontend build can certify.
