@@ -275,3 +275,17 @@ button:disabled{cursor:not-allowed!important}
   transition-duration:.01ms!important;
  }
 }
+
+
+/* Supabase cloud status in the signed-in user pill */
+.useridentity{display:grid;gap:3px;min-width:0}
+.useridentity>span{overflow-wrap:anywhere}
+.cloudsync,.cloudsaved{display:flex;align-items:center;gap:5px;font-size:10px;line-height:1.25;white-space:nowrap}
+.cloudsync i{width:7px;height:7px;border-radius:50%;background:#a0a0a0;display:inline-block;flex:0 0 7px}
+.cloudsync.connected{color:#216b3d}.cloudsync.connected i{background:#249653}
+.cloudsync.offline,.cloudsync.error{color:#a33127}.cloudsync.offline i,.cloudsync.error i{background:#c34337}
+.cloudsync.checking{color:#7a6a36}.cloudsync.checking i{background:#c69a35}
+.cloudsaved{color:#64756b}
+@media(max-width:560px){.cloudsync,.cloudsaved{white-space:normal}}
+
+.cloudsaved.failed{color:#a33127;font-weight:700}
