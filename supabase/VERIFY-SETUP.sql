@@ -29,7 +29,7 @@ begin
   raise exception 'Employee self-service security functions are missing. Apply migration 007.';
  end if;
 
- if to_regprocedure('public.create_company_invitation(uuid,text,text)') is null or to_regprocedure('public.accept_company_invitation(text)') is null or to_regprocedure('public.company_list_members(uuid)') is null or to_regprocedure('public.company_set_member_role(uuid,text)') is null then
+ if to_regprocedure('public.create_company_invitation(uuid,text,text)') is null or to_regprocedure('public.accept_company_invitation(text)') is null or to_regprocedure('public.company_list_members(uuid)') is null or to_regprocedure('public.company_set_member_role(uuid,text)') is null or to_regprocedure('public.company_remove_member(uuid)') is null or to_regprocedure('public.company_revoke_invitation(uuid)') is null then
   raise exception 'Company invitation functions are missing. Apply migration 008.';
  end if;
 
