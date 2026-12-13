@@ -144,3 +144,10 @@ create policy "Employees read linked evidence" on storage.objects
      and public.is_company_employee(f.company_id,f.employee_id)
   )
  );
+
+-- Leave accrual history follows the same employee-only visibility boundary.
+drop policy if exists "Company admins read leave accruals" on public.employee_leave_accruals;
+create policy "Company admins read all leave accruals" on public.employee_leave_accruals
+ for select to authenticated using(public.is_company_admin(company_id));
+create policy "Employees read own leave accruals" on public.employee_leave_accruals
+ for select to authenticated using(public.is_company_employee(company_id,employee_id));
