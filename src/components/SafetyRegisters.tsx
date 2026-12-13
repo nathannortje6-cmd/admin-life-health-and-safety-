@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 
-type Employee = { id: string; first_name: string; last_name: string; employee_number: string | null };
+type Employee = { id: string; first_name: string; last_name: string; employee_number: string | null; probation_end_date?: string | null };\ntype Action = { id:string; action_title:string; responsible_person:string; due_date:string; status:string };\ntype Risk = { id:string; activity_or_area:string; review_date:string|null; status:string };
 type Training = { id: string; topic: string; provider: string | null; trainer: string | null; training_date: string; expiry_date: string | null; competency_required: boolean; notes: string | null };
 type Attendance = { session_id: string; employee_id: string; attended: boolean; competency_result: string | null; certificate_reference: string | null };
 type PpeIssue = { id: string; employee_id: string; item_name: string; quantity: number; issued_date: string; replacement_due: string | null; condition_on_issue: string | null; acknowledgement: string | null };
@@ -31,7 +31,7 @@ const initialInspection = () => ({
   findings: "", action_title: "", responsible_person: "", due_date: dateToday(), priority: "Medium",
 });
 
-export default function SafetyRegisters({ companyId, employees }: { companyId: string; employees: Employee[] }) {
+export default function SafetyRegisters({ companyId, employees, actions = [], risks = [] }: { companyId: string; employees: Employee[]; actions?: Action[]; risks?: Risk[] }) {
   const [training, setTraining] = useState<Training[]>([]);
   const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [ppe, setPpe] = useState<PpeIssue[]>([]);
