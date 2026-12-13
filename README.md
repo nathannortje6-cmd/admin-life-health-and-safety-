@@ -1,4 +1,4 @@
-# People & Safety Workspace
+# Admin Life Health & Safety
 
 An independent, multi-company HR and occupational health and safety platform. This repository has its own authentication, database schema, storage, deployment configuration and platform-owner controls. It does not connect to or import runtime services from any other application.
 
@@ -6,7 +6,7 @@ An independent, multi-company HR and occupational health and safety platform. Th
 
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
-3. The dedicated People & Safety Supabase URL and publishable key are configured in `src/lib/supabase.ts`; no Vercel environment variables are required for this setup.
+3. The dedicated Admin Life Health & Safety Supabase URL and publishable key are configured in `src/lib/supabase.ts`; no Vercel environment variables are required for this setup.
 4. Apply all migrations in `supabase/migrations/` in filename order (001 through 005) to this project's dedicated Supabase project. Then run `supabase/VERIFY-SETUP.sql` in the SQL editor and confirm it returns PASS.
 5. Run `npm run dev`.
 
