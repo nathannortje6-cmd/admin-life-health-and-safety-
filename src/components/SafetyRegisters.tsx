@@ -6,7 +6,7 @@ type Training={id:string;topic:string;provider:string|null;trainer:string|null;t
 type Attendance={session_id:string;employee_id:string;attended:boolean;competency_result:string|null;certificate_reference:string|null};
 type PpeIssue={id:string;employee_id:string;item_name:string;quantity:number;issued_date:string;replacement_due:string|null;condition_on_issue:string|null;acknowledgement:string|null};
 
-const dateToday=()=>new Date().toISOString().slice(0,10);
+const dateToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const initialTraining={topic:"",provider:"",trainer:"",training_date:dateToday(),expiry_date:"",competency_required:false,notes:""};
 const initialPpe={employee_id:"",item_name:"",quantity:"1",issued_date:dateToday(),replacement_due:"",condition_on_issue:"New",acknowledgement:""};
 
