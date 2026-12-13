@@ -43,13 +43,15 @@ export default function App(){
  }
  async function loadCompanyData(id:string){
   if(!supabase)return;
-  const [e,r,l]=await Promise.all([
+  const [e,r,l,life,bal]=await Promise.all([
    supabase.from("hr_employees").select("*").eq("company_id",id).order("created_at",{ascending:false}),
    supabase.from("workplace_records").select("*").eq("company_id",id).order("created_at",{ascending:false}).limit(150),
-   supabase.from("leave_requests").select("*").eq("company_id",id).order("created_at",{ascending:false}).limit(100)
+   supabase.from("leave_requests").select("*").eq("company_id",id).order("created_at",{ascending:false}).limit(100),
+   supabase.from("hr_employee_lifecycle_events").select("id,employee_id,event_type,event_date,effective_date,title,details,created_at").eq("company_id",id).order("event_date",{ascending:false}).limit(100),
+   supabase.from("employee_leave_balances").select("company_id,employee_id,accrued_hours,taken_hours,updated_at").eq("company_id",id)
   ]);
-  if(e.error||r.error||l.error)setError(e.error?.message||r.error?.message||l.error?.message||"Could not load workspace records.");
-  setEmployees((e.data||[]) as Employee[]);setRecords((r.data||[]) as WorkRecord[]);setLeave((l.data||[]) as LeaveRequest[]);
+  if(e.error||r.error||l.error||life.error||bal.error)setError(e.error?.message||r.error?.message||l.error?.message||life.error?.message||bal.error?.message||"Could not load workspace records.");
+  setEmployees((e.data||[]) as Employee[]);setRecords((r.data||[]) as WorkRecord[]);setLeave((l.data||[]) as LeaveRequest[]);setLifecycleEvents((life.data||[]) as LifecycleEvent[]);setLeaveBalances((bal.data||[]) as LeaveBalance[]);
  }
  async function loadPlatformData(){
   if(!supabase)return;
@@ -67,7 +69,9 @@ export default function App(){
     if(data.session){setSession(data.session);setNotice("Your workspace is ready.");}
     else setNotice("Check your email to verify your account. Your company workspace will be available after verification.");
    }else if(mode==="reset"){
-    const {error}=await supabase.auth.resetPasswordForEmail(email.trim());if(error)throw error;setNotice("If the address is registered, a password-reset email has been sent.");
+    const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:window.location.origin});if(error)throw error;setNotice("If the address is registered, a password-reset email has been sent.");
+   }else if(mode==="update"){
+    const {error}=await supabase.auth.updateUser({password});if(error)throw error;setPassword("");setMode("login");setNotice("Your password has been updated.");
    }else{const {data,error}=await supabase.auth.signInWithPassword({email:email.trim(),password});if(error)throw error;if(data.session)setSession(data.session);}
   }catch(e){setError(e instanceof Error?e.message:"Authentication failed.");}finally{setBusy(false)}
  }
