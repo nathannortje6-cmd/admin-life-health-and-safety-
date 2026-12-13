@@ -160,8 +160,10 @@ export default function App(){
   if(error)setError(error.message);else{setNotice("Leave request submitted for approval.");setLeaveForm({...leaveForm,reason:""});await loadCompanyData(company.id)}setBusy(false);
  }
  async function updateLeave(id:string,status:"Approved"|"Declined"){
-  if(!supabase||!company)return;const {error}=await supabase.from("leave_requests").update({status,reviewed_by:session?.user.id,reviewed_at:new Date().toISOString()}).eq("id",id);
-  if(error)setError(error.message);else{setNotice("Leave request "+status.toLowerCase()+".");await loadCompanyData(company.id)}
+  if(!supabase||!company)return;setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("review_company_leave_request",{target_request_id:id,target_status:status});
+  if(error)setError(error.message);else{setNotice("Leave request "+status.toLowerCase()+". Annual leave hours are reserved transactionally when approved.");await loadCompanyData(company.id)}
+  setBusy(false);
  }
  async function setCompanyStatus(id:string,status:"active"|"suspended"){
   if(!supabase)return;const {error}=await supabase.rpc("platform_set_company_status",{target_company_id:id,target_status:status});
