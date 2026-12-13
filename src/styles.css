@@ -287,3 +287,5 @@ button:disabled{cursor:not-allowed!important}
 .cloudsync.checking{color:#7a6a36}.cloudsync.checking i{background:#c69a35}
 .cloudsaved{color:#64756b}
 @media(max-width:560px){.cloudsync,.cloudsaved{white-space:normal}}
+
+.cloudsaved.failed{color:#a33127;font-weight:700}
