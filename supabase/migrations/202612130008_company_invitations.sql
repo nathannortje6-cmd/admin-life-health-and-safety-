@@ -85,6 +85,9 @@ begin
  select company_id,user_id into target_company,target_user from public.company_memberships where id=target_membership_id;
  if target_company is null or not public.is_company_admin(target_company) then raise exception 'Company administrator permission required.' using errcode='42501'; end if;
  if target_user=auth.uid() then raise exception 'You cannot change your own company role here.' using errcode='42501'; end if;
+ if target_role='employee' and not exists(select 1 from public.hr_employees e join auth.users u on u.id=target_user where e.company_id=target_company and e.email is not null and lower(trim(e.email))=lower(trim(u.email))) then
+  raise exception 'Add an employee record with the same email address before assigning Employee access.' using errcode='23514';
+ end if;
  if exists(select 1 from public.platform_owners where user_id=target_user) then raise exception 'Platform owner membership cannot be changed here.' using errcode='42501'; end if;
  update public.company_memberships set role=target_role where id=target_membership_id;
  insert into public.platform_audit_events(actor_user_id,action,target_company_id,details)
