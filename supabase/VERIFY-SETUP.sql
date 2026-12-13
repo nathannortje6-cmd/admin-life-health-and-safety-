@@ -25,7 +25,7 @@ begin
  ) and not t.relrowsecurity;
  if missing is not null then raise exception 'RLS is not enabled on: %',array_to_string(missing,', '); end if;
 
- if not exists(select 1 from storage.buckets where id='company-evidence' and public=false and file_size_limit=10485760) then
+ if to_regprocedure('public.get_my_company_employee_id(uuid)') is null or to_regprocedure('public.is_company_employee(uuid,uuid)') is null then\n  raise exception 'Employee self-service security functions are missing. Apply migration 007.';\n end if;\n\n if not exists(select 1 from storage.buckets where id='company-evidence' and public=false and file_size_limit=10485760) then
   raise exception 'Private company-evidence bucket is missing or has an unexpected size limit.';
  end if;
  if not exists(select 1 from pg_policies where schemaname='storage' and tablename='objects' and policyname='Company admins upload evidence') then
