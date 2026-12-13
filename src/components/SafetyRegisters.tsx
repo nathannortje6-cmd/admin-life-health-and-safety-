@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 
-type Employee = { id: string; first_name: string; last_name: string; employee_number: string | null; probation_end_date?: string | null };\ntype Action = { id:string; action_title:string; responsible_person:string; due_date:string; status:string };\ntype Risk = { id:string; activity_or_area:string; review_date:string|null; status:string };
+type Employee = { id: string; first_name: string; last_name: string; employee_number: string | null; probation_end_date?: string | null };
+type Action = { id:string; action_title:string; responsible_person:string; due_date:string; status:string };
+type Risk = { id:string; activity_or_area:string; review_date:string|null; status:string };
 type Training = { id: string; topic: string; provider: string | null; trainer: string | null; training_date: string; expiry_date: string | null; competency_required: boolean; notes: string | null };
 type Attendance = { session_id: string; employee_id: string; attended: boolean; competency_result: string | null; certificate_reference: string | null };
 type PpeIssue = { id: string; employee_id: string; item_name: string; quantity: number; issued_date: string; replacement_due: string | null; condition_on_issue: string | null; acknowledgement: string | null };
@@ -72,7 +74,8 @@ export default function SafetyRegisters({ companyId, employees, actions = [], ri
       setError("Add a corrective action, responsible person and due date for inspection findings that need action.");
       setBusy(false); return;
     }
-    const description = [inspectionForm.findings.trim(), ...failed.map(({ label }) => label + ": action required")].filter(Boolean).join("\n");
+    const description = [inspectionForm.findings.trim(), ...failed.map(({ label }) => label + ": action required")].filter(Boolean).join("
+");
     const { data: saved, error: saveError } = await supabase.from("workplace_records").insert({
       company_id: companyId, record_type: "Safety inspection", title: "Workplace inspection — " + inspectionForm.area,
       description, status: failed.length ? "Open" : "Closed", severity: failed.length ? "High" : "Low",
@@ -140,8 +143,19 @@ export default function SafetyRegisters({ companyId, employees, actions = [], ri
   };
   const trainingName = (id: string) => training.find((item) => item.id === id)?.topic || "Training session";
   const today = dateToday();
+  const cutoffDate = new Date(); cutoffDate.setDate(cutoffDate.getDate() + 30);
+  const cutoff = `${cutoffDate.getFullYear()}-${String(cutoffDate.getMonth()+1).padStart(2,"0")}-${String(cutoffDate.getDate()).padStart(2,"0")}`;
+  const reminders = [
+    ...training.filter(item=>item.expiry_date&&item.expiry_date<=cutoff).map(item=>({date:item.expiry_date!,title:"Training refresher: "+item.topic,owner:"Training register"})),
+    ...ppe.filter(item=>item.replacement_due&&item.replacement_due<=cutoff).map(item=>({date:item.replacement_due!,title:"PPE replacement: "+item.item_name,owner:employeeName(item.employee_id)})),
+    ...actions.filter(item=>item.status!=="Closed"&&item.due_date<=cutoff).map(item=>({date:item.due_date,title:"Corrective action: "+item.action_title,owner:item.responsible_person})),
+    ...risks.filter(item=>item.status!=="Archived"&&item.review_date&&item.review_date<=cutoff).map(item=>({date:item.review_date!,title:"Risk review: "+item.activity_or_area,owner:"Risk assessment"})),
+    ...employees.filter(item=>item.probation_end_date&&item.probation_end_date<=cutoff).map(item=>({date:item.probation_end_date!,title:"Probation review: "+item.first_name+" "+item.last_name,owner:"HR"})),
+  ].sort((a,b)=>a.date.localeCompare(b.date));
 
   return <section>
+    <div className="sectionhead"><div><h2>Upcoming compliance reminders</h2><span className="muted">Overdue and due-within-30-days items across training, PPE, corrective actions and HR reviews.</span></div><span className="badge">{reminders.length} reminders</span></div>
+    <div className="card">{reminders.map((item,index)=><div key={item.title+index} className="toolbar" style={{justifyContent:"space-between",padding:"9px 0",borderBottom:"1px solid #e5ece4"}}><div><strong style={{fontSize:12,color:"#24382c"}}>{item.title}</strong><div className="muted">{item.owner}</div></div><span className={"badge "+(item.date<today?"red":"warn")}>{item.date<today?"Overdue":"Due "+item.date}</span></div>)}{!reminders.length&&<div className="empty">No compliance items are overdue or due in the next 30 days.</div>}</div>
     {error && <div className="notice error">{error}</div>}
     {notice && <div className="notice">{notice}</div>}
 
