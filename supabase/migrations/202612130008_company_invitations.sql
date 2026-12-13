@@ -104,6 +104,9 @@ begin
  for update;
  if not found then raise exception 'Invitation link is invalid.' using errcode='P0002'; end if;
  if account_email is null or lower(invitation.email)<>lower(account_email) then raise exception 'Sign in with the email address this invitation was sent to.' using errcode='42501'; end if;
+ if invitation.role='employee' and not exists(select 1 from public.hr_employees e where e.company_id=invitation.company_id and e.email is not null and lower(trim(e.email))=lower(account_email)) then
+  raise exception 'Ask your company administrator to add your employee record using this same email address before accepting the invitation.' using errcode='23514';
+ end if;
  if invitation.accepted_at is not null then
   if invitation.accepted_by=auth.uid() then
    return query select c.id,c.name,invitation.role from public.companies c where c.id=invitation.company_id;
