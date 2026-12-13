@@ -25,8 +25,8 @@ const templates:Template[] = [
 const categories:Category[]=["HR","Leave","Health & safety","Employee records"];
 const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
 export default function Documents({companyName,companyId}:{companyName:string;companyId:string}){
- const [category,setCategory]=useState<string>("All"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates[0]),[values,setValues]=useState<Record<string,string>>({}),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
- const visible=useMemo(()=>templates.filter(t=>(category==="All"||t.category===category)&&(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query.toLowerCase())),[category,query]);
+ const [category,setCategory]=useState<string>("Health & safety"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates[0]),[values,setValues]=useState<Record<string,string>>({}),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
+ const visible=useMemo(()=>templates.filter(t=>t.category===category&&(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query.toLowerCase())),[category,query]);
  async function saveTemplate(){
   if(!companyId){setMessage("Your company workspace is still loading. Please try again in a moment.");return;}
   setSaving(true);setMessage("");
