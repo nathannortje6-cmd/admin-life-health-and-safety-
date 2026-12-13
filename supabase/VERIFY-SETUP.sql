@@ -33,6 +33,10 @@ begin
   raise exception 'Company invitation functions are missing. Apply migration 008.';
  end if;
 
+ if not exists(select 1 from pg_policies where schemaname='public' and tablename='company_invitations' and policyname='Company admins read invitations') then
+  raise exception 'Company invitation read policy is missing.';
+ end if;
+
  if not exists(select 1 from storage.buckets where id='company-evidence' and public=false and file_size_limit=10485760) then
   raise exception 'Private company-evidence bucket is missing or has an unexpected size limit.';
  end if;
