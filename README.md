@@ -6,7 +6,7 @@ An independent, multi-company HR and occupational health and safety platform. Th
 
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and set this project's own Supabase URL and publishable key.
+3. The dedicated People & Safety Supabase URL and publishable key are configured in `src/lib/supabase.ts`; no Vercel environment variables are required for this setup.
 4. Apply all migrations in `supabase/migrations/` in filename order (001 through 005) to this project's dedicated Supabase project. Then run `supabase/VERIFY-SETUP.sql` in the SQL editor and confirm it returns PASS.
 5. Run `npm run dev`.
 
