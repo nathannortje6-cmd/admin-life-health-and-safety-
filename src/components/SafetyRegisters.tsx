@@ -84,15 +84,16 @@ export default function SafetyRegisters({ companyId, employees, actions = [], ri
     if (saveError) {
       setError(saveError.message);
     } else {
+      let actionCreated = true;
       if (failed.length) {
         const action = await supabase.from("safety_corrective_actions").insert({
           company_id: companyId, workplace_record_id: saved.id, action_title: inspectionForm.action_title,
           action_detail: "Inspection findings: " + failed.map(({ label }) => label).join(", ") + (inspectionForm.findings ? " — " + inspectionForm.findings : ""),
           responsible_person: inspectionForm.responsible_person, due_date: inspectionForm.due_date, priority: inspectionForm.priority,
         });
-        if (action.error) setError("Inspection saved, but the corrective action could not be created: " + action.error.message);
+        if (action.error) { setError("Inspection saved, but the corrective action could not be created: " + action.error.message); actionCreated = false; }
       }
-      setNotice(failed.length ? "Inspection saved and corrective action created." : "Inspection completed and saved.");
+      setNotice(failed.length ? (actionCreated ? "Inspection saved and corrective action created." : "Inspection saved. Add the corrective action manually in the corrective actions register.") : "Inspection completed and saved.");
       setInspectionForm(initialInspection());
       await load();
     }
