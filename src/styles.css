@@ -222,3 +222,56 @@ th{color:#6f8075!important}td{color:#263a2e!important;border-bottom-color:#e2e9d
  .nav{gap:2px}
  .nav button{padding:9px 11px}
 }
+
+
+/* Accessibility pass: stronger text contrast and clearer dashboard figures */
+:root{
+ --al-text-strong:#183326;
+ --al-text-body:#344b3c;
+ --al-text-muted:#53685a;
+}
+body,.main{color:var(--al-text-strong)!important}
+.title,.sectionhead h2,.card h2,.card h3,.record h3{color:#183326!important}
+.sub,.muted,.statnote,.record p,.empty{color:var(--al-text-muted)!important}
+.statlabel{color:#405b49!important;font-weight:700!important}
+.statvalue{color:#174b30!important;font-size:32px!important;font-weight:800!important}
+.statnote{font-size:12px!important;font-weight:600!important}
+.eyebrow{color:#286b4b!important;font-weight:800!important}
+.field label{color:#344f3e!important;font-size:12px!important;font-weight:700!important}
+.tabs button{color:#40594a!important;font-weight:600!important}
+.tabs button.active{color:#155d39!important;font-weight:800!important}
+th{color:#405b49!important;font-weight:800!important}
+td{color:#263b2e!important}
+.record p,.card p{color:#4d6254!important}
+.field input::placeholder,.field textarea::placeholder,.search::placeholder,
+.documents-layout .search input::placeholder{color:#687b6d!important;opacity:1!important}
+.badge{color:#1e5837!important;font-weight:700!important}
+.notice{color:#294f36!important}
+.sidefoot{color:#d2e1d5!important}
+@media(max-width:560px){.statvalue{font-size:28px!important}.statlabel{font-size:12px!important}.statnote{font-size:11px!important}}
+
+
+/* Month view for company leave planning */
+.leave-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;background:#fbfcf8;border:1px solid #d8e1d6;border-radius:14px;padding:10px;overflow:hidden}
+.leave-calendar-heading{text-align:center;padding:8px 3px;color:#405b49;font-size:11px;font-weight:800}
+.leave-calendar-day,.leave-calendar-empty{min-height:92px;border:1px solid #dce5d9;border-radius:9px;background:#fffefa;padding:7px;min-width:0}
+.leave-calendar-day>strong{display:block;color:#20352b;font-size:12px;margin-bottom:5px}
+.leave-calendar-entry{background:#e5efe3;border-left:3px solid #286b4b;color:#28523a;padding:4px 5px;border-radius:4px;font-size:10px;line-height:1.3;margin:3px 0;overflow-wrap:anywhere}
+.leave-calendar-entry.pending{background:#fff5df;border-left-color:#b47b24;color:#76531c}
+@media(max-width:650px){.leave-calendar-grid{gap:3px;padding:5px}.leave-calendar-day,.leave-calendar-empty{min-height:74px;padding:4px 3px}.leave-calendar-heading{font-size:9px;padding:5px 1px}.leave-calendar-entry{font-size:9px;padding:3px 2px}}
+
+
+/* Keyboard and motion accessibility */
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{
+ outline:3px solid #286b4b!important;
+ outline-offset:3px!important;
+}
+button:disabled{cursor:not-allowed!important}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{
+  scroll-behavior:auto!important;
+  animation-duration:.01ms!important;
+  animation-iteration-count:1!important;
+  transition-duration:.01ms!important;
+ }
+}
