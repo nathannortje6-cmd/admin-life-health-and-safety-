@@ -12,7 +12,9 @@ type Employee={id:string;company_id:string;employee_number:string|null;first_nam
 type WorkRecord={id:string;record_type:string;title:string;description:string|null;status:string;severity:string|null;due_date:string|null;created_at:string;employee_id:string|null;metadata?:Record<string,string|null>};
 type LeaveRequest={id:string;employee_id:string;leave_type:string;start_date:string;end_date:string;hours:number;status:string;reason:string|null};
 type PlatformUser={membership_id:string;company_id:string;company_name:string;user_id:string;user_email:string;role:string;joined_at:string};
-type AuditEvent={id:string;action:string;target_company_id:string|null;details:Record<string,unknown>;created_at:string};\ntype TeamMember={membership_id:string;user_id:string;email:string;role:string;joined_at:string};\ntype TeamInvitation={id:string;email:string;role:string;expires_at:string;accepted_at:string|null;created_at:string};
+type AuditEvent={id:string;action:string;target_company_id:string|null;details:Record<string,unknown>;created_at:string};
+type TeamMember={membership_id:string;user_id:string;email:string;role:string;joined_at:string};
+type TeamInvitation={id:string;email:string;role:string;expires_at:string;accepted_at:string|null;created_at:string};
 type LifecycleEvent={id:string;employee_id:string;event_type:string;event_date:string;effective_date:string|null;title:string;details:string;created_at:string};
 type LeaveBalance={company_id:string;employee_id:string;accrued_hours:number;taken_hours:number;updated_at:string};
 type RiskAssessment={id:string;activity_or_area:string;hazard:string;potential_harm:string;likelihood:number;severity:number;risk_score:number;residual_likelihood:number|null;residual_severity:number|null;assessor:string;status:string;review_date:string|null;created_at:string};
@@ -72,7 +74,16 @@ export default function App(){
   if(acts.error)setError(acts.error.message);setActions((acts.data||[]) as CorrectiveAction[]);
   setEmployees((e.data||[]) as Employee[]);setRecords((r.data||[]) as WorkRecord[]);setLeave((l.data||[]) as LeaveRequest[]);setLifecycleEvents((life.data||[]) as LifecycleEvent[]);setLeaveBalances((bal.data||[]) as LeaveBalance[]);
  }
- async function loadTeamData(){\n  if(!supabase||!company)return;const [members,invites]=await Promise.all([supabase.rpc("company_list_members",{target_company_id:company.id}),supabase.rpc("company_list_invitations",{target_company_id:company.id})]);const issue=members.error||invites.error;if(issue)setError(issue.message);else{setTeamMembers((members.data||[]) as TeamMember[]);setTeamInvitations((invites.data||[]) as TeamInvitation[])}\n }\n async function createInvitation(ev:FormEvent){\n  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");const {data,error}=await supabase.rpc("create_company_invitation",{target_company_id:company.id,target_email:inviteForm.email.trim(),target_role:inviteForm.role});if(error)setError(error.message);else{const link=window.location.origin+"/?invite="+encodeURIComponent(String(data));setGeneratedInviteLink(link);setInviteForm({...inviteForm,email:""});setNotice("Invitation created. Copy the secure link and send it to the invited person; this app does not send invitation emails yet.");await loadTeamData()}setBusy(false);\n }\n async function updateTeamRole(membershipId:string,role:string){\n  if(!supabase)return;setError("");const {error}=await supabase.rpc("company_set_member_role",{target_membership_id:membershipId,target_role:role});if(error)setError(error.message);else{setNotice("Company access role updated.");await loadTeamData()}\n }\n async function loadPlatformData(){
+ async function loadTeamData(){
+  if(!supabase||!company)return;const [members,invites]=await Promise.all([supabase.rpc("company_list_members",{target_company_id:company.id}),supabase.rpc("company_list_invitations",{target_company_id:company.id})]);const issue=members.error||invites.error;if(issue)setError(issue.message);else{setTeamMembers((members.data||[]) as TeamMember[]);setTeamInvitations((invites.data||[]) as TeamInvitation[])}
+ }
+ async function createInvitation(ev:FormEvent){
+  ev.preventDefault();if(!supabase||!company)return;setBusy(true);setError("");setNotice("");const {data,error}=await supabase.rpc("create_company_invitation",{target_company_id:company.id,target_email:inviteForm.email.trim(),target_role:inviteForm.role});if(error)setError(error.message);else{const link=window.location.origin+"/?invite="+encodeURIComponent(String(data));setGeneratedInviteLink(link);setInviteForm({...inviteForm,email:""});setNotice("Invitation created. Copy the secure link and send it to the invited person; this app does not send invitation emails yet.");await loadTeamData()}setBusy(false);
+ }
+ async function updateTeamRole(membershipId:string,role:string){
+  if(!supabase)return;setError("");const {error}=await supabase.rpc("company_set_member_role",{target_membership_id:membershipId,target_role:role});if(error)setError(error.message);else{setNotice("Company access role updated.");await loadTeamData()}
+ }
+ async function loadPlatformData(){
   if(!supabase)return;
   const [co,us,au]=await Promise.all([supabase.rpc("platform_list_companies"),supabase.rpc("platform_list_users"),supabase.from("platform_audit_events").select("id,action,target_company_id,details,created_at").order("created_at",{ascending:false}).limit(30)]);
   const issue=co.error||us.error||au.error;
