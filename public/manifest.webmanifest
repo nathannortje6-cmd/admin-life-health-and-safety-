@@ -10,6 +10,16 @@
   "orientation": "any",
   "background_color": "#0d1715",
   "theme_color": "#101a18",
-  "categories": ["business", "productivity"],
-  "icons": []
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/admin-life-health-and-safety-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }
