@@ -13,3 +13,95 @@ input,select,textarea{font-size:16px}
 @media(max-width:900px){.sidebar{position:sticky;top:0;z-index:20;padding-top:max(10px,env(safe-area-inset-top));background:#101c19ee;backdrop-filter:blur(14px)}.nav{padding-bottom:3px}.nav button{flex:0 0 auto}.main{padding-bottom:max(24px,env(safe-area-inset-bottom))}}
 @media(max-width:560px){.brandlogo{width:40px;height:40px;flex-basis:40px}.brand strong{font-size:11px}.nav button{font-size:12px;min-height:44px}.userpill{max-width:100%;overflow-wrap:anywhere}.userpill span:nth-child(2){overflow-wrap:anywhere}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.statvalue{font-size:clamp(20px,6vw,25px)}}
 @media(hover:none){.btn:hover,.nav button:hover{filter:none}}
+
+
+/* High-contrast Admin Life visual refresh */
+:root{
+ color-scheme:dark;
+ --al-ink:#f4fff8;--al-muted:#b4cabe;--al-green:#22c978;--al-lime:#b7f36b;
+ --al-panel:#142b23;--al-panel2:#19372b;--al-line:#315d46;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(34,201,120,.24),transparent 38%),
+  radial-gradient(ellipse at 88% 12%,rgba(183,243,107,.13),transparent 30%),
+  linear-gradient(145deg,#08140f 0%,#0d2118 52%,#101b16 100%);
+ color:var(--al-ink);
+}
+.sidebar{
+ background:linear-gradient(180deg,#10291f 0%,#0b1b14 100%);
+ border-right:1px solid #35684c;
+ box-shadow:12px 0 45px #0003;
+}
+.brand{gap:13px;padding:8px 7px}
+.brandlogo.workspace-logo{
+ width:54px;height:54px;flex-basis:54px;object-fit:contain;
+ background:#fff;border:2px solid #a8ef72;border-radius:15px;
+ padding:3px;box-shadow:0 0 0 5px #22c9781c,0 8px 24px #0006;
+}
+.brand strong{color:#f4fff8;font-size:13px;letter-spacing:.055em}
+.brand small{color:#9bd9b1;font-size:11px;letter-spacing:.035em}
+.navlabel{color:#80dba6}
+.nav button{color:#c0d8c9;border:1px solid transparent;transition:background .18s,border-color .18s,transform .18s}
+.nav button.active{
+ color:#f4fff8;background:linear-gradient(100deg,#167c4b,#145b3a);
+ border-color:#43d88a;box-shadow:inset 3px 0 #c5f477,0 7px 20px #0003;
+}
+.nav button:hover{color:#fff;background:#1b4933;border-color:#397b55;transform:translateX(2px)}
+.main{padding-top:40px}
+.eyebrow{color:#9bed70;letter-spacing:.2em}
+.title{color:#f4fff8;text-shadow:0 4px 25px #0005}
+.sub,.muted{color:var(--al-muted)}
+.card{
+ background:linear-gradient(145deg,rgba(27,58,43,.98),rgba(15,37,27,.98));
+ border:1px solid #37684d;border-radius:18px;
+ box-shadow:0 16px 42px #0004,inset 0 1px #ffffff0a;
+}
+.statlabel{color:#b7d8c2}.statvalue{color:#eaffdf;text-shadow:0 4px 20px #0005}
+.statnote{color:#9fc7ac}
+.sectionhead h2{color:#f2fff6}
+.btn{
+ background:linear-gradient(135deg,#c6f477,#65df91);color:#092014;
+ border:1px solid #d8ff9b;box-shadow:0 6px 18px #2dc87826;
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.secondary{background:#1b3d2c;color:#e4f8e9;border-color:#477958;box-shadow:none}
+.btn.danger{background:#692f2c;color:#fff0eb;border-color:#a9574d}
+.field label{color:#c2decc}
+.field input,.field select,.field textarea,.search{
+ background:#091b12;color:#f2fff6;border-color:#416b50;
+}
+.field input:focus,.field select:focus,.field textarea:focus{
+ border-color:#9bed70;box-shadow:0 0 0 3px #9bed702b;
+}
+th{color:#9fcea9}td{color:#e3f2e8;border-bottom-color:#2d503b}
+.badge{background:#1d5838;color:#d7ffb8;border:1px solid #3c8755}
+.badge.warn{background:#604817;color:#ffe3a1;border-color:#98732d}
+.badge.red{background:#652d29;color:#ffd0c7;border-color:#a64d43}
+.tabs button{color:#b0cdbb}
+.tabs button.active{color:#dfffbd;border-color:#9bed70}
+.record{background:linear-gradient(145deg,#1a3b2b,#10271c);border-color:#37684d}
+.record h3{color:#f4fff8}
+.record p{color:#b3cebc}
+.authpage{
+ background:radial-gradient(ellipse at 50% 0%,#1b7548 0,transparent 48%),linear-gradient(145deg,#07140d,#10291d);
+}
+.authcard{
+ background:linear-gradient(145deg,#183b29,#0e2418);
+ border:1px solid #4b8a5a;box-shadow:0 28px 100px #0009,0 0 55px #35d27b18;
+}
+.authcard h1{color:#f3fff5}
+.authcard p{color:#bad4c2}
+.notice{background:#16472d;border-color:#398957;color:#e0ffdf}
+.notice.error{background:#552b27;border-color:#a65348;color:#ffe0d9}
+.sidefoot{color:#a4c8af;border-color:#31553d}
+@media(max-width:900px){
+ .sidebar{background:linear-gradient(90deg,#10291f,#0b1b14);box-shadow:0 10px 30px #0005}
+ .brandlogo.workspace-logo{width:46px;height:46px;flex-basis:46px}
+ .nav button.active{transform:none}
+}
+@media(max-width:560px){
+ .brand strong{font-size:11px}
+ .brandlogo.workspace-logo{width:43px;height:43px;flex-basis:43px}
+ .main{padding-top:22px}
+}
