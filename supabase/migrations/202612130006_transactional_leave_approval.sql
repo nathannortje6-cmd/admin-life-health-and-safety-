@@ -8,8 +8,9 @@ language plpgsql
 security definer
 set search_path=public,pg_temp
 as $$
-declare request_row public.leave_requests;
-declare balance_row public.employee_leave_balances;
+declare
+ request_row public.leave_requests;
+ balance_row public.employee_leave_balances;
 begin
  if target_status not in ('Approved','Declined') then
   raise exception 'A leave request can only be approved or declined.' using errcode='22023';
