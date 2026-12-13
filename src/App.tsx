@@ -14,7 +14,8 @@ type LeaveRequest={id:string;employee_id:string;leave_type:string;start_date:str
 type PlatformUser={membership_id:string;company_id:string;company_name:string;user_id:string;user_email:string;role:string;joined_at:string};
 type AuditEvent={id:string;action:string;target_company_id:string|null;details:Record<string,unknown>;created_at:string};
 type TeamMember={membership_id:string;user_id:string;email:string;role:string;joined_at:string};
-type TeamInvitation={id:string;email:string;role:string;expires_at:string;accepted_at:string|null;created_at:string};\ntype DashboardSummary={employees:number;open_safety:number;hr_records:number;pending_leave:number};
+type TeamInvitation={id:string;email:string;role:string;expires_at:string;accepted_at:string|null;created_at:string};
+type DashboardSummary={employees:number;open_safety:number;hr_records:number;pending_leave:number};
 type LifecycleEvent={id:string;employee_id:string;event_type:string;event_date:string;effective_date:string|null;title:string;details:string;checklist?:Array<{task:string;done:boolean}>;created_at:string};
 type LeaveBalance={company_id:string;employee_id:string;accrued_hours:number;taken_hours:number;updated_at:string};
 type RiskAssessment={id:string;activity_or_area:string;hazard:string;potential_harm:string;likelihood:number;severity:number;risk_score:number;residual_likelihood:number|null;residual_severity:number|null;assessor:string;status:string;review_date:string|null;created_at:string};
@@ -69,12 +70,14 @@ export default function App(){
    supabase.from("employee_leave_balances").select("company_id,employee_id,accrued_hours,taken_hours,updated_at").eq("company_id",id),
    supabase.from("safety_risk_assessments").select("id,activity_or_area,hazard,potential_harm,likelihood,severity,risk_score,residual_likelihood,residual_severity,assessor,status,review_date,created_at").eq("company_id",id).order("created_at",{ascending:false}).limit(100),
    supabase.from("company_evidence_files").select("id,object_path,original_name,mime_type,file_size,category,uploaded_at").eq("company_id",id).order("uploaded_at",{ascending:false}).limit(100),
-   supabase.from("safety_corrective_actions").select("id,action_title,action_detail,responsible_person,due_date,priority,status,completion_notes").eq("company_id",id).order("due_date",{ascending:true}).limit(150)
+   supabase.from("safety_corrective_actions").select("id,action_title,action_detail,responsible_person,due_date,priority,status,completion_notes").eq("company_id",id).order("due_date",{ascending:true}).limit(150),
+   supabase.rpc("get_company_dashboard_summary",{target_company_id:id})
   ]);
   if(e.error||r.error||l.error||life.error||bal.error)setError(e.error?.message||r.error?.message||l.error?.message||life.error?.message||bal.error?.message||"Could not load workspace records.");
   if(risk.error)setError(risk.error.message);setRisks((risk.data||[]) as RiskAssessment[]);
   if(files.error)setError(files.error.message);setEvidence((files.data||[]) as EvidenceFile[]);
-  if(acts.error)setError(acts.error.message);setActions((acts.data||[]) as CorrectiveAction[]);\n  if(summary.error)setError(summary.error.message);else setDashboardSummary((summary.data||{employees:0,open_safety:0,hr_records:0,pending_leave:0}) as DashboardSummary);
+  if(acts.error)setError(acts.error.message);setActions((acts.data||[]) as CorrectiveAction[]);
+  if(summary.error)setError(summary.error.message);else setDashboardSummary((summary.data||{employees:0,open_safety:0,hr_records:0,pending_leave:0}) as DashboardSummary);
   setEmployees((e.data||[]) as Employee[]);setRecords((r.data||[]) as WorkRecord[]);setLeave((l.data||[]) as LeaveRequest[]);setLifecycleEvents((life.data||[]) as LifecycleEvent[]);setLeaveBalances((bal.data||[]) as LeaveBalance[]);
  }
  async function loadTeamData(){
