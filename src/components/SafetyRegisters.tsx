@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 type Employee={id:string;first_name:string;last_name:string;employee_number:string|null};
 type Training={id:string;topic:string;provider:string|null;trainer:string|null;training_date:string;expiry_date:string|null;competency_required:boolean;notes:string|null};
 type Attendance={session_id:string;employee_id:string;attended:boolean;competency_result:string|null;certificate_reference:string|null};
-type PpeIssue={id:string;employee_id:string;item_name:string;quantity:number;issued_date:string;replacement_due:string|null;condition_on_issue:string|null;acknowledgement:string|null};
+type PpeIssue={id:string;employee_id:string;item_name:string;quantity:number;issued_date:string;replacement_due:string|null;condition_on_issue:string|null;acknowledgement:string|null};\ntype Inspection={id:string;title:string;description:string|null;status:string;created_at:string;metadata:Record<string,unknown>|null};\nconst inspectionItems=[["housekeeping","Housekeeping and work areas"],["access_routes","Access routes and emergency exits"],["machinery","Machinery and guarding"],["electrical","Electrical safety"],["fire_equipment","Fire equipment"],["first_aid","First-aid facilities"],["ppe","PPE and safe work procedures"],["chemicals","Chemicals and hazardous substances"],["welfare","Welfare and sanitation"]];
 
 const dateToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
 const initialTraining={topic:"",provider:"",trainer:"",training_date:dateToday(),expiry_date:"",competency_required:false,notes:""};
@@ -13,7 +13,7 @@ const initialPpe={employee_id:"",item_name:"",quantity:"1",issued_date:dateToday
 export default function SafetyRegisters({companyId,employees}:{companyId:string;employees:Employee[]}){
  const [training,setTraining]=useState<Training[]>([]);
  const [attendance,setAttendance]=useState<Attendance[]>([]);
- const [ppe,setPpe]=useState<PpeIssue[]>([]);
+ const [ppe,setPpe]=useState<PpeIssue[]>([]);\n const [inspections,setInspections]=useState<Inspection[]>([]);\n const [inspectionForm,setInspectionForm]=useState({area:"",inspector:"",inspection_date:dateToday(),housekeeping:"Compliant",access_routes:"Compliant",machinery:"Compliant",electrical:"Compliant",fire_equipment:"Compliant",first_aid:"Compliant",ppe:"Compliant",chemicals:"Compliant",welfare:"Compliant",findings:"",action_title:"",responsible_person:"",due_date:dateToday(),priority:"Medium"});
  const [trainingForm,setTrainingForm]=useState(initialTraining);
  const [attendanceForm,setAttendanceForm]=useState({session_id:"",employee_id:"",competency_result:"Competent",certificate_reference:""});
  const [ppeForm,setPpeForm]=useState(initialPpe);
@@ -23,20 +23,20 @@ export default function SafetyRegisters({companyId,employees}:{companyId:string;
 
  const load=useCallback(async()=>{
   if(!supabase||!companyId)return;
-  const [t,a,p]=await Promise.all([
+  const [t,a,p,i]=await Promise.all([
    supabase.from("safety_training_sessions").select("id,topic,provider,trainer,training_date,expiry_date,competency_required,notes").eq("company_id",companyId).order("training_date",{ascending:false}),
    supabase.from("safety_training_attendance").select("session_id,employee_id,attended,competency_result,certificate_reference").eq("company_id",companyId),
    supabase.from("safety_ppe_issues").select("id,employee_id,item_name,quantity,issued_date,replacement_due,condition_on_issue,acknowledgement").eq("company_id",companyId).order("issued_date",{ascending:false})
   ]);
-  const issue=t.error||a.error||p.error;
+  const issue=t.error||a.error||p.error||i.error;
   if(issue)setError(issue.message);
   setTraining((t.data||[]) as Training[]);
   setAttendance((a.data||[]) as Attendance[]);
-  setPpe((p.data||[]) as PpeIssue[]);
+  setPpe((p.data||[]) as PpeIssue[]);\n  setInspections((i.data||[]) as Inspection[]);
  },[companyId]);
  useEffect(()=>{void load()},[load]);
 
- async function saveTraining(ev:FormEvent){
+ async function saveInspection(ev:FormEvent){\n  ev.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");\n  const checklist=Object.fromEntries(inspectionItems.map(([key])=>[key,inspectionForm[key as keyof typeof inspectionForm]]));\n  const failed=inspectionItems.filter(([key])=>inspectionForm[key as keyof typeof inspectionForm]==="Action required");\n  if(failed.length&&(!inspectionForm.action_title.trim()||!inspectionForm.responsible_person.trim()||!inspectionForm.due_date)){setError("Add a corrective action, responsible person and due date for inspection findings that need action.");setBusy(false);return;}\n  const description=[inspectionForm.findings.trim(),...failed.map(([key,label])=>label+": action required")].filter(Boolean).join("\\n");\n  const {data:saved,error}=await supabase.from("workplace_records").insert({company_id:companyId,record_type:"Safety inspection",title:"Workplace inspection — "+inspectionForm.area,description,status:failed.length?"Open":"Closed",severity:failed.length?"High":"Low",due_date:failed.length?inspectionForm.due_date:null,metadata:{inspection_date:inspectionForm.inspection_date,area:inspectionForm.area,inspector:inspectionForm.inspector,checklist,findings:inspectionForm.findings}}).select("id").single();\n  if(error)setError(error.message);else{if(failed.length){const action=await supabase.from("safety_corrective_actions").insert({company_id:companyId,workplace_record_id:saved.id,action_title:inspectionForm.action_title,action_detail:"Inspection findings: "+failed.map(([,label])=>label).join(", ")+(inspectionForm.findings?" — "+inspectionForm.findings:""),responsible_person:inspectionForm.responsible_person,due_date:inspectionForm.due_date,priority:inspectionForm.priority});if(action.error)setError("Inspection saved, but the corrective action could not be created: "+action.error.message)}setNotice(failed.length?"Inspection saved and corrective action created.":"Inspection completed and saved.");setInspectionForm({area:"",inspector:"",inspection_date:dateToday(),housekeeping:"Compliant",access_routes:"Compliant",machinery:"Compliant",electrical:"Compliant",fire_equipment:"Compliant",first_aid:"Compliant",ppe:"Compliant",chemicals:"Compliant",welfare:"Compliant",findings:"",action_title:"",responsible_person:"",due_date:dateToday(),priority:"Medium"});await load()}\n  setBusy(false);\n }\n async function saveTraining(ev:FormEvent){
   ev.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");
   const {error}=await supabase.from("safety_training_sessions").insert({...trainingForm,company_id:companyId,provider:trainingForm.provider||null,trainer:trainingForm.trainer||null,expiry_date:trainingForm.expiry_date||null,notes:trainingForm.notes||null});
   if(error)setError(error.message);else{setTrainingForm(initialTraining);setNotice("Training session added to the company training register.");await load()}
