@@ -7,7 +7,7 @@ An independent, multi-company HR and occupational health and safety platform. Th
 1. Install Node.js 20 or newer.
 2. Run `npm install`.
 3. Copy `.env.example` to `.env.local` and set this project's own Supabase URL and publishable key.
-4. Apply `supabase/migrations/202612130001_initial_platform.sql` to this project's dedicated Supabase project.
+4. Apply all migrations in `supabase/migrations/` in filename order (001 through 004) to this project's dedicated Supabase project.
 5. Run `npm run dev`.
 
 ## Platform owner setup
@@ -17,3 +17,14 @@ Create and verify your owner account through the normal email sign-up flow. Then
 ## Security
 
 Use a dedicated Supabase project. Never reuse another product's project URL, API keys, service-role key, database, storage bucket or authentication users. Configure email verification and SMTP in this project's Supabase Auth settings. Apply the included RLS migration before accepting real company data.
+
+## Current feature foundation
+
+- Email/password sign-up, sign-in and password recovery.
+- Company workspace creation and database-enforced company separation.
+- Employee directory and employment lifecycle event history.
+- HR and workplace registers for recruitment, onboarding, discipline, dismissal, incidents, hazards, risk assessments, inspections, training and corrective actions.
+- Leave requests and an idempotent annual-leave accrual ledger.
+- Platform-owner company controls, subscription-plan fields, membership-role controls and audit history.
+
+This is the first working foundation, not a production launch sign-off. File evidence uploads, invitation workflows, expanded permissions, statutory document templates, detailed risk scoring, employee self-service, notification delivery, subscription billing and end-to-end security testing remain follow-on implementation and verification work.
