@@ -8,13 +8,15 @@ type Company={id:string;name:string;status:string;created_at:string};
 type Employee={id:string;company_id:string;employee_number:string|null;first_name:string;last_name:string;email:string|null;job_title:string|null;department:string|null;employment_status:string;start_date:string|null};
 type WorkRecord={id:string;record_type:string;title:string;description:string|null;status:string;severity:string|null;due_date:string|null;created_at:string;employee_id:string|null};
 type LeaveRequest={id:string;employee_id:string;leave_type:string;start_date:string;end_date:string;hours:number;status:string;reason:string|null};
+type PlatformUser={membership_id:string;company_id:string;company_name:string;user_id:string;user_email:string;role:string;joined_at:string};
+type AuditEvent={id:string;action:string;target_company_id:string|null;details:Record<string,unknown>;created_at:string};
 type Tab="overview"|"employees"|"hr"|"safety"|"leave"|"platform";
 const kinds=["Incident","Near miss","Hazard","Risk assessment","Safety inspection","Corrective action","Safety training","Toolbox talk","PPE issue","Occupational disease / exposure","IOD / COID accident","Recruitment","Onboarding","Performance review","Grievance","Disciplinary record","Dismissal record","Policy acknowledgement"];
 const iconMap:Record<Tab,typeof Activity>={overview:Activity,employees:Users,hr:UserRound,safety:HardHat,leave:CalendarDays,platform:ShieldCheck};
 const today=()=>new Date().toISOString().slice(0,10);
 export default function App(){
  const [session,setSession]=useState<Session|null>(null),[boot,setBoot]=useState(true),[mode,setMode]=useState<"login"|"signup"|"reset">("login"),[email,setEmail]=useState(""),[password,setPassword]=useState(""),[companyName,setCompanyName]=useState(""),[fullName,setFullName]=useState(""),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
- const [tab,setTab]=useState<Tab>("overview"),[company,setCompany]=useState<Company|null>(null),[employees,setEmployees]=useState<Employee[]>([]),[records,setRecords]=useState<WorkRecord[]>([]),[leave,setLeave]=useState<LeaveRequest[]>([]),[isPlatformOwner,setIsPlatformOwner]=useState(false),[companies,setCompanies]=useState<Company[]>([]);
+ const [tab,setTab]=useState<Tab>("overview"),[company,setCompany]=useState<Company|null>(null),[employees,setEmployees]=useState<Employee[]>([]),[records,setRecords]=useState<WorkRecord[]>([]),[leave,setLeave]=useState<LeaveRequest[]>([]),[isPlatformOwner,setIsPlatformOwner]=useState(false),[companies,setCompanies]=useState<Company[]>([]),[platformUsers,setPlatformUsers]=useState<PlatformUser[]>([]),[auditEvents,setAuditEvents]=useState<AuditEvent[]>([]);
  const [employeeForm,setEmployeeForm]=useState({employee_number:"",first_name:"",last_name:"",email:"",job_title:"",department:"",start_date:today()});
  const [recordForm,setRecordForm]=useState({record_type:"Incident",title:"",description:"",severity:"Medium",status:"Open",due_date:""});
  const [leaveForm,setLeaveForm]=useState({employee_id:"",leave_type:"Annual",start_date:today(),end_date:today(),hours:"8",reason:""});
@@ -46,8 +48,10 @@ export default function App(){
   setEmployees((e.data||[]) as Employee[]);setRecords((r.data||[]) as WorkRecord[]);setLeave((l.data||[]) as LeaveRequest[]);
  }
  async function loadPlatformData(){
-  if(!supabase)return;const {data,error}=await supabase.rpc("platform_list_companies");
-  if(error)setError(error.message);else setCompanies((data||[]) as Company[]);
+  if(!supabase)return;
+  const [co,us,au]=await Promise.all([supabase.rpc("platform_list_companies"),supabase.rpc("platform_list_users"),supabase.from("platform_audit_events").select("id,action,target_company_id,details,created_at").order("created_at",{ascending:false}).limit(30)]);
+  const issue=co.error||us.error||au.error;
+  if(issue)setError(issue.message);else{setCompanies((co.data||[]) as Company[]);setPlatformUsers((us.data||[]) as PlatformUser[]);setAuditEvents((au.data||[]) as AuditEvent[])}
  }
  async function authSubmit(ev:FormEvent){
   ev.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");
@@ -87,6 +91,9 @@ export default function App(){
   if(!supabase)return;const {error}=await supabase.rpc("platform_set_company_status",{target_company_id:id,target_status:status});
   if(error)setError(error.message);else{setNotice("Company status updated.");await loadPlatformData()}
  }
+ async function setMemberRole(id:string,role:string){if(!supabase)return;const {error}=await supabase.rpc("platform_set_member_role",{target_membership_id:id,target_role:role});if(error)setError(error.message);else{setNotice("User permissions updated.");await loadPlatformData()}}
+ async function removeMember(id:string){if(!supabase||!window.confirm("Remove this user's membership from the company? This does not delete their authentication account or historical company records."))return;const {error}=await supabase.rpc("platform_remove_member",{target_membership_id:id});if(error)setError(error.message);else{setNotice("Company membership removed.");await loadPlatformData()}}
+ async function setCompanyPlan(id:string,plan:string,status:string){if(!supabase)return;const {error}=await supabase.rpc("platform_set_company_plan",{target_company_id:id,target_plan:plan,target_subscription_status:status});if(error)setError(error.message);else{setNotice("Company plan updated.");await loadPlatformData()}}
  const filteredEmployees=useMemo(()=>employees.filter(e=>(e.first_name+" "+e.last_name+" "+(e.employee_number||"")+" "+(e.department||"")).toLowerCase().includes(search.toLowerCase())),[employees,search]);
  const openSafety=records.filter(r=>["Incident","Near miss","Hazard","Risk assessment","Safety inspection","Corrective action","IOD / COID accident","Occupational disease / exposure"].includes(r.record_type)&&r.status!=="Closed").length;
  if(!hasSupabaseConfig)return <div className="authpage"><div className="authcard"><div className="brand"><div className="brandmark">P+</div><div><strong>PEOPLE & SAFETY</strong><small>Independent workspace</small></div></div><h1>Connect your workspace</h1><p>Set this project's own Supabase URL and publishable key in the deployment environment, then apply the included database migration. This application does not share credentials or databases with any other product.</p><div className="notice">Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY.</div></div></div>;
