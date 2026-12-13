@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { FileText, Printer, Search, ShieldCheck } from "lucide-react";
+
 
 type Category = "HR" | "Leave" | "Health & safety" | "Employee records";
 type Template = { id:string; title:string; category:Category; description:string; fields:string[]; guidance:string };
@@ -23,27 +23,27 @@ const templates:Template[] = [
 ];
 const categories:Category[]=["All" as Category,"HR","Leave","Health & safety","Employee records"];
 const escapeHtml=(s:string)=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]||c));
-export default function Documents({companyName}:{companyName:string}){
- const [category,setCategory]=useState<string>("All"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates[0]),[values,setValues]=useState<Record<string,string>>({});
+export default function Documents({companyName,companyId}:{companyName:string;companyId:string}){
+ const [category,setCategory]=useState<string>("All"),[query,setQuery]=useState(""),[selected,setSelected]=useState(templates[0]),[values,setValues]=useState<Record<string,string>>({}),[saving,setSaving]=useState(false),[message,setMessage]=useState("");
  const visible=useMemo(()=>templates.filter(t=>(category==="All"||t.category===category)&&(t.title+" "+t.description+" "+t.category).toLowerCase().includes(query.toLowerCase())),[category,query]);
- function printTemplate(){
+ async function saveTemplate(){\n  setSaving(true);setMessage("");\n  try{\n   const {data:{user}}=await (await import("../lib/supabase")).supabase.auth.getUser();\n   const {error}=await (await import("../lib/supabase")).supabase.from("workplace_records").insert({company_id:companyId,record_type:"Company document",title:selected.title,description:selected.description,status:"Open",created_by:user?.id??null,metadata:{template_id:selected.id,category:selected.category,company_name:companyName,fields:values,guidance:selected.guidance}});\n   if(error)throw error;setMessage("Saved securely to your company records.");\n  }catch(e){setMessage(e instanceof Error?e.message:"Could not save this document.");}\n  finally{setSaving(false);}\n }\n function printTemplate(){
   const rows=selected.fields.map(label=>`<section><strong>${escapeHtml(label)}</strong><div class="line">${escapeHtml(values[label]||"")}</div></section>`).join("");
   const html=`<!doctype html><html><head><meta charset="utf-8"><title>${escapeHtml(selected.title)}</title><style>body{font:12px Arial,sans-serif;color:#18251e;margin:32px;line-height:1.45}header{border-bottom:3px solid #426d52;padding-bottom:12px;margin-bottom:20px}h1{font-size:22px;margin:0 0 5px}small{color:#52675a}.meta{display:flex;justify-content:space-between;margin:12px 0 20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px 22px}section{break-inside:avoid}strong{display:block;font-size:11px;margin-bottom:4px}.line{min-height:24px;border-bottom:1px solid #87948b;padding:3px 0}.guidance{background:#f1f5f1;padding:10px;margin-top:20px;font-size:10px}.sign{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:36px}.sign div{border-top:1px solid #555;padding-top:6px}@media print{body{margin:18mm}}</style></head><body><header><h1>${escapeHtml(selected.title)}</h1><small>${escapeHtml(companyName)} · ${escapeHtml(selected.category)} · Company working template</small></header><div class="meta"><span>Document date: ${new Date().toLocaleDateString("en-ZA")}</span><span>Reference: ____________________</span></div><div class="grid">${rows}</div><div class="sign"><div>Name / signature</div><div>Date</div></div><div class="guidance"><strong>Use and compliance note</strong>${escapeHtml(selected.guidance)} This is an editable company template, not a government-issued form or legal opinion. Verify current law and company policy before use.</div><script>window.onload=()=>window.print()<\/script></body></html>`;
   const win=window.open("","_blank","width=900,height=700");if(!win){alert("Allow pop-ups to print or save this document.");return;}win.document.write(html);win.document.close();
  }
  return <div>
   <div className="sectionhead"><div><h2>Document library</h2><span className="muted">Editable company templates and official government resources</span></div><span className="badge">{templates.length} templates</span></div>
-  <div className="toolbar"><div className="search" style={{display:"flex",gap:8,alignItems:"center"}}><Search size={15}/><input aria-label="Search documents" style={{background:"transparent",border:0,outline:0,color:"inherit",width:"100%"}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search forms and templates…"/></div></div>
+  <div className="toolbar"><div className="search" style={{display:"flex",gap:8,alignItems:"center"}}><input aria-label="Search documents" style={{background:"transparent",border:0,outline:0,color:"inherit",width:"100%"}} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search forms and templates…"/></div></div>
   <div className="tabs" style={{marginTop:15}}>{categories.map(c=><button key={c} className={category===c?"active":""} onClick={()=>setCategory(c)}>{c}</button>)}</div>
   <div className="grid documents-layout" style={{gridTemplateColumns:"minmax(240px, .85fr) minmax(0,1.5fr)",alignItems:"start"}}>
-   <div className="grid" style={{gap:9}}>{visible.map(t=><button key={t.id} className="record" onClick={()=>{setSelected(t);setValues({})}} style={{textAlign:"left",cursor:"pointer",borderColor:selected.id===t.id?"#a9cd97":"#2c4438"}}><div className="toolbar" style={{justifyContent:"space-between"}}><span className="badge">{t.category}</span><FileText size={16}/></div><h3 style={{marginTop:10}}>{t.title}</h3><p>{t.description}</p></button>)}{!visible.length&&<div className="empty">No matching templates.</div>}</div>
+   <div className="grid" style={{gap:9}}>{visible.map(t=><button key={t.id} className="record" onClick={()=>{setSelected(t);setValues({})}} style={{textAlign:"left",cursor:"pointer",borderColor:selected.id===t.id?"#a9cd97":"#2c4438"}}><div className="toolbar" style={{justifyContent:"space-between"}}><span className="badge">{t.category}</span></div><h3 style={{marginTop:10}}>{t.title}</h3><p>{t.description}</p></button>)}{!visible.length&&<div className="empty">No matching templates.</div>}</div>
    <div className="card">
-    <div className="toolbar" style={{justifyContent:"space-between"}}><span className="badge">{selected.category}</span><button className="btn" onClick={printTemplate}><Printer size={14}/> Print / save PDF</button></div>
+    <div className="toolbar" style={{justifyContent:"space-between"}}><span className="badge">{selected.category}</span><div className="toolbar"><button className="btn secondary" onClick={()=>void saveTemplate()} disabled={saving}>{saving?"Saving…":"Save to company records"}</button><button className="btn" onClick={printTemplate}>Print / save PDF</button></div></div>
     <h2 style={{fontFamily:"Manrope",marginBottom:6}}>{selected.title}</h2><p className="muted">{selected.description}</p>
     <div className="notice">Company: {companyName} · Fill in the fields below, then print or save as PDF. The generated document is not automatically stored in the employee file.</div>
     <div className="formgrid">{selected.fields.map(label=><div className="field" key={label}><label>{label}</label><input value={values[label]||""} onChange={e=>setValues(v=>({...v,[label]:e.target.value}))}/></div>)}</div>
     <div className="notice" style={{marginTop:16}}>{selected.guidance}</div>
-    <div className="muted"><ShieldCheck size={14} style={{verticalAlign:"middle"}}/> Templates are editable internal records, not official government-issued forms.</div>
+    <div className="muted">Templates are editable internal records, not official government-issued forms.</div>{message&&<div className="notice" role="status">{message}</div>}
    </div>
   </div>
   <div className="sectionhead"><h2>Official South African resources</h2><span className="muted">Use prescribed forms where the law requires them</span></div>
