@@ -105,3 +105,50 @@ th{color:#9fcea9}td{color:#e3f2e8;border-bottom-color:#2d503b}
  .brandlogo.workspace-logo{width:43px;height:43px;flex-basis:43px}
  .main{padding-top:22px}
 }
+
+
+/* Calm, readable workspace redesign — replaces the earlier neon/glass treatment */
+:root{color-scheme:light;--al-ink:#17251e;--al-muted:#64756b;--al-green:#176b43;--al-lime:#d9f0df;--al-panel:#fff;--al-panel2:#f6faf7;--al-line:#dce7df}
+html,body{background:#f4f7f4!important;color:#17251e!important}
+body{background:#f4f7f4!important}
+.shell{background:#f4f7f4}
+.sidebar{background:#fff!important;border-right:1px solid #e1e9e3!important;box-shadow:2px 0 16px #14271b0a!important}
+.brand strong{color:#183126!important}.brand small,.navlabel{color:#718278!important}
+.brandlogo.workspace-logo{border:1px solid #dce8df!important;box-shadow:0 2px 8px #152c1b12!important;border-radius:12px!important}
+.nav button{color:#52645a!important;background:transparent!important;border:1px solid transparent!important}
+.nav button.active{background:#e8f4eb!important;color:#155d39!important;border-color:#c8e2d0!important;box-shadow:inset 3px 0 #20834e!important}
+.nav button:hover{background:#f1f7f2!important;color:#155d39!important;transform:none!important}
+.main{padding-top:30px!important}
+.eyebrow{color:#28764c!important}.title{color:#17251e!important;text-shadow:none!important}
+.sub,.muted{color:#65756b!important}
+.card,.authcard{background:#fff!important;border:1px solid #e0e8e2!important;box-shadow:0 4px 18px #1732220a!important;border-radius:14px!important}
+.sectionhead h2,.record h3{color:#1b2d23!important}
+.btn{background:#176b43!important;color:#fff!important;border:1px solid #176b43!important;box-shadow:none!important}
+.btn:hover{background:#125735!important;filter:none!important;transform:translateY(-1px)}
+.btn.secondary{background:#fff!important;color:#28543b!important;border:1px solid #cbd9ce!important}
+.btn.danger{background:#fff2f0!important;color:#a33127!important;border-color:#f0c9c4!important}
+.field label{color:#45594d!important;font-weight:600!important}
+.field input,.field select,.field textarea,.search{background:#fff!important;color:#1b2d23!important;border:1px solid #cbd8ce!important}
+.field input::placeholder,.field textarea::placeholder,.search input::placeholder{color:#8a9990!important}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#34865a!important;box-shadow:0 0 0 3px #34865a18!important}
+.notice{background:#eef7f0!important;border:1px solid #d3e8d8!important;color:#315b40!important}
+.notice.error{background:#fff1ef!important;border-color:#f0cbc5!important;color:#8e3028!important}
+.badge{background:#edf6ef!important;color:#23613d!important;border:1px solid #d4e8d9!important}
+.badge.warn{background:#fff7e8!important;color:#805b19!important;border-color:#f0dfb7!important}
+.badge.red{background:#fff0ee!important;color:#9b332b!important;border-color:#f0d0cb!important}
+.tabs{border-color:#e0e8e2!important}.tabs button{color:#66776d!important}.tabs button.active{color:#176b43!important;border-color:#176b43!important}
+.record{background:#fff!important;border:1px solid #e0e8e2!important;box-shadow:0 2px 10px #17322208!important;color:#24372b!important}
+.record p{color:#66776d!important}.record:hover{border-color:#9bc9a8!important;background:#f8fcf9!important}
+th{color:#68796f!important}td{color:#26392e!important;border-bottom-color:#e6ede8!important}
+.documents-layout{grid-template-columns:minmax(290px,.82fr) minmax(0,1.6fr)!important;gap:20px!important}
+.documents-layout>.grid{gap:10px!important}
+.documents-layout .record{padding:16px 18px!important;border-radius:12px!important;min-height:112px}
+.documents-layout .card{padding:24px!important;min-width:0}
+.documents-layout .card>.toolbar{justify-content:flex-end!important;padding-bottom:14px;border-bottom:1px solid #edf1ed;margin-bottom:18px}
+.documents-layout .card>.toolbar>.badge{margin-right:auto}
+.documents-layout .card h2{color:#17251e!important;font-size:23px!important}
+.documents-layout .formgrid{gap:14px 16px!important;margin:18px 0}
+.documents-layout .field textarea{min-height:84px}
+.documents-layout .search{background:#fff!important;border-color:#d6e1d9!important}
+@media(max-width:900px){.sidebar{background:#fff!important}.documents-layout{grid-template-columns:1fr!important}}
+@media(max-width:560px){.main{padding:18px 12px!important}.documents-layout .card{padding:16px!important}.documents-layout .card>.toolbar{justify-content:flex-start!important}.documents-layout .card>.toolbar .btn{flex:1 1 100%}}
