@@ -20,11 +20,15 @@ Use a dedicated Supabase project. Never reuse another product's project URL, API
 
 ## Current feature foundation
 
-- Email/password sign-up, sign-in and password recovery.
-- Company workspace creation and database-enforced company separation.
-- Employee directory and employment lifecycle event history.
-- HR and workplace registers for recruitment, onboarding, discipline, dismissal, incidents, hazards, risk assessments, inspections, training and corrective actions.
-- Leave requests and an idempotent annual-leave accrual ledger.
-- Platform-owner company controls, subscription-plan fields, membership-role controls and audit history.
+- Email/password authentication, email verification and password recovery.
+- Dedicated multi-company workspaces with database-enforced tenant isolation.
+- Company roles for administrators, managers, employees and read-only viewers.
+- Email-bound, one-time invitation links; team role changes; member access removal; invitation revocation.
+- Employee directory with employment details, onboarding/offboarding checklists and append-only lifecycle history.
+- Employee leave self-service, annual-leave accrual tracking, transactional approval checks and a monthly leave calendar.
+- Health & Safety incident investigations, hazard and incident registers, 1–25 initial/residual risk scoring, risk review status, workplace inspection checklists, training attendance/competency, PPE issue history and corrective-action close-out notes.
+- Automatic corrective actions from failed inspection checks, plus a compliance reminder centre for due and overdue training, PPE, actions, risk reviews and probation reviews.
+- Private, immutable PDF/PNG evidence storage; South African statutory forms and guidance; editable HR, leave and safety templates.
+- Platform-owner company controls and privacy-safe aggregate dashboards for restricted roles.
 
-This is the first working foundation, not a production launch sign-off. Private PDF/PNG evidence storage, structured 1–25 risk scoring and corrective-action ownership/status tracking are included in migration 005 and the workspace UI. Employee leave self-service and its least-privilege RLS policies are included in migration 007; an employee account must be linked to an employee record using the same verified email address. Email-bound, one-time company invitation links, company-level role management, member removal and invitation revocation are included in migration 008. A privacy-safe aggregate dashboard RPC is included in migration 009 for employee and read-only roles. Invitation links are created in the app and must currently be shared manually; automated invitation email delivery, employee-facing onboarding, notification delivery, live subscription billing, malware scanning and full end-to-end security testing still require implementation or verification. Do not use the platform for live employee records until all migrations have been applied and security testing has passed.
+The application code and CI build are being prepared on the separate `main-2.0-not-approved` branch. This is not production sign-off. The database migrations 001–009 still need to be applied to the dedicated Supabase project and the included verification script must return PASS. Automated invitation email delivery, notification delivery, live subscription billing, malware scanning (deliberately deferred until final launch) and end-to-end security testing remain outstanding. Do not use live employee records until the migrations have been applied and the security checks have passed.
