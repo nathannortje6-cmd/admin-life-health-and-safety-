@@ -103,7 +103,7 @@ begin
  where token_hash=encode(digest(target_token,'sha256'),'hex')
  for update;
  if not found then raise exception 'Invitation link is invalid.' using errcode='P0002'; end if;
- if lower(invitation.email)<>lower(account_email) then raise exception 'Sign in with the email address this invitation was sent to.' using errcode='42501'; end if;
+ if account_email is null or lower(invitation.email)<>lower(account_email) then raise exception 'Sign in with the email address this invitation was sent to.' using errcode='42501'; end if;
  if invitation.accepted_at is not null then
   if invitation.accepted_by=auth.uid() then
    return query select c.id,c.name,invitation.role from public.companies c where c.id=invitation.company_id;
