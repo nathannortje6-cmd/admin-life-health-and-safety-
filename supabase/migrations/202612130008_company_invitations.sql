@@ -31,6 +31,9 @@ begin
  normalized_email:=lower(trim(target_email));
  if normalized_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then raise exception 'Enter a valid invitation email address.' using errcode='22023'; end if;
  if target_role not in ('manager','employee','viewer') then raise exception 'Choose manager, employee or viewer access.' using errcode='22023'; end if;
+ if target_role='employee' and not exists(select 1 from public.hr_employees e where e.company_id=target_company_id and e.email is not null and lower(trim(e.email))=normalized_email) then
+  raise exception 'Add the employee record with this same email address before creating an employee invitation.' using errcode='23514';
+ end if;
  if exists(select 1 from public.company_memberships m join auth.users u on u.id=m.user_id where m.company_id=target_company_id and lower(u.email)=normalized_email) then
   raise exception 'This email address already has access to the company.' using errcode='23505';
  end if;
