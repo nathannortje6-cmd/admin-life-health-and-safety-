@@ -106,3 +106,41 @@ create policy "Employees read own PPE issues" on public.safety_ppe_issues
  for select to authenticated using(public.is_company_employee(company_id,employee_id));
 
 -- The existing admin FOR ALL policy still governs HR approvals and changes.
+
+-- Restrict general workplace records to HR admins and the employee involved.
+drop policy if exists "Company members read workplace records" on public.workplace_records;
+create policy "Company admins read all workplace records" on public.workplace_records
+ for select to authenticated using(public.is_company_admin(company_id));
+create policy "Employees read own workplace records" on public.workplace_records
+ for select to authenticated using(employee_id is not null and public.is_company_employee(company_id,employee_id));
+
+-- Risk and corrective-action registers are management records, not a company-wide directory.
+drop policy if exists "Company members read risk assessments" on public.safety_risk_assessments;
+create policy "Company admins read risk assessments" on public.safety_risk_assessments
+ for select to authenticated using(public.is_company_admin(company_id));
+drop policy if exists "Company members read corrective actions" on public.safety_corrective_actions;
+create policy "Company admins read corrective actions" on public.safety_corrective_actions
+ for select to authenticated using(public.is_company_admin(company_id));
+
+-- Evidence metadata and objects are visible to admins and, where explicitly linked, the employee concerned.
+drop policy if exists "Company members read evidence metadata" on public.company_evidence_files;
+create policy "Company admins read evidence metadata" on public.company_evidence_files
+ for select to authenticated using(public.is_company_admin(company_id));
+create policy "Employees read own evidence metadata" on public.company_evidence_files
+ for select to authenticated using(employee_id is not null and public.is_company_employee(company_id,employee_id));
+
+drop policy if exists "Company members read evidence" on storage.objects;
+create policy "Company admins read evidence" on storage.objects
+ for select to authenticated using(
+  bucket_id='company-evidence'
+  and public.is_company_admin(((storage.foldername(name))[1])::uuid)
+ );
+create policy "Employees read linked evidence" on storage.objects
+ for select to authenticated using(
+  bucket_id='company-evidence'
+  and exists(
+   select 1 from public.company_evidence_files f
+   where f.object_path=name and f.employee_id is not null
+     and public.is_company_employee(f.company_id,f.employee_id)
+  )
+ );
