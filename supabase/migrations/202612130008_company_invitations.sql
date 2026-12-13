@@ -143,6 +143,9 @@ begin
     and accepted_at is null and expires_at>now()
   for update;
   if not found then raise exception 'Company invitation is invalid, expired or does not match this email address.' using errcode='42501'; end if;
+  if invitation.role='employee' and not exists(select 1 from public.hr_employees e where e.company_id=invitation.company_id and e.email is not null and lower(trim(e.email))=lower(new.email)) then
+   raise exception 'Create the employee record with this email address before accepting an employee invitation.' using errcode='23514';
+  end if;
   insert into public.company_memberships(company_id,user_id,role)
   values(invitation.company_id,new.id,invitation.role)
   on conflict(company_id,user_id) do nothing;
