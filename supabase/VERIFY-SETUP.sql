@@ -1,4 +1,4 @@
--- Run after applying migrations 001–008 in the dedicated People & Safety project.
+-- Run after applying migrations 001–009 in the dedicated People & Safety project.
 -- This script is read-only and does not create or change application data.
 
 do $$
@@ -24,6 +24,10 @@ begin
   'safety_ppe_issues','safety_risk_assessments','safety_corrective_actions','company_evidence_files','company_invitations'
  ) and not t.relrowsecurity;
  if missing is not null then raise exception 'RLS is not enabled on: %',array_to_string(missing,', '); end if;
+
+ if to_regprocedure('public.get_company_dashboard_summary(uuid)') is null then
+  raise exception 'Company dashboard summary function is missing. Apply migration 009.';
+ end if;
 
  if to_regprocedure('public.get_my_company_employee_id(uuid)') is null or to_regprocedure('public.is_company_employee(uuid,uuid)') is null then
   raise exception 'Employee self-service security functions are missing. Apply migration 007.';
